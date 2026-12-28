@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mainframe — design brief + interactive mockup</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px;background:#0e0f13;color:#d8dbe2;font:13px/1.4 "Segoe UI",system-ui,sans-serif}
+  #stage{position:relative;max-width:1180px;margin:0 auto}
+  /* ---------- mockup ---------- */
+  .hub{background:#14161b;border-radius:8px;overflow:hidden;border:1px solid #2a2e37}
+  .top{display:flex;align-items:center;gap:14px;padding:8px 12px;background:#1b1e25;border-bottom:1px solid #2a2e37}
+  .brand{font-weight:600;color:#fff}
+  .lim{display:flex;align-items:center;gap:6px;font-size:12px;color:#9aa1ad}
+  .bar{width:80px;height:6px;background:#2a2e37;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#d97757}
+  .sp{flex:1}
+  .sat{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#2a2e37;border:1px solid #3a3f4d;font-size:12px;filter:grayscale(1);opacity:.55;cursor:pointer}
+  .sat.on{background:#23402e;border-color:#3fb96f;filter:none;opacity:1}
+  .pdot{width:10px;height:10px;border-radius:3px;background:var(--pc,#555)}
+  .c{border-top:3px solid var(--pc,#2a2e37)!important}
+  .inrow{display:flex;align-items:center;gap:8px;border-top:1px solid #2a2e37;background:#15171c;padding:8px 10px}
+  .inrow .in{flex:1;background:#1f2229;border:1px solid #343947;border-radius:6px;padding:7px 10px;color:#7d8491}
+  .send{background:#d97757;color:#fff;border:none;border-radius:6px;padding:7px 12px;font-size:12px}
+  .cancel{background:#3a2326;color:#ff8a82;border:1px solid #5a2f33;border-radius:6px;padding:6px 11px;font-size:12px}
+  .ctx{position:absolute;left:62px;top:30px;z-index:5;background:#262a34;border:1px solid #3a3f4d;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:4px;min-width:210px;font-size:12px}
+  .ci{padding:5px 9px;border-radius:4px;display:flex;align-items:center;gap:8px}.ci:first-child{background:#343947}
+  .sws{display:inline-flex;gap:4px;margin-left:auto}.sws i{width:12px;height:12px;border-radius:3px;display:block}
+  .btn{background:#2a2e37;border:none;color:#d8dbe2;padding:3px 9px;border-radius:4px;font-size:12px}
+  .seg{display:inline-flex;border:1px solid #333845;border-radius:4px;overflow:hidden}
+  .seg span{padding:1px 7px;font-size:11px;color:#9aa1ad}.seg span.on{background:#d97757;color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:118px;gap:10px;padding:12px}
+  .c{background:#1b1e25;border:1px solid #2a2e37;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+  .L{grid-column:span 4;grid-row:span 3}.M{grid-column:span 2;grid-row:span 2}.S{grid-column:span 2;grid-row:span 1}
+  .c.wait{border-color:#e8b339;box-shadow:0 0 0 2px rgba(232,179,57,.35)}
+  .c.block{border-color:#e5534b;box-shadow:0 0 0 2px rgba(229,83,75,.35)}
+  .hd{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#20232b;border-bottom:1px solid #2a2e37}
+  .grip{color:#5b6170;letter-spacing:-2px}
+  .hd b{color:#fff;font-size:12px}
+  .pill{font-size:10px;padding:1px 6px;border-radius:9px}
+  .p-work{background:#1f3550;color:#7cb7ff}.p-wait{background:#4a3a14;color:#f2c75c}.p-block{background:#4d1f1d;color:#ff8a82}.p-idle{background:#2a2e37;color:#9aa1ad}
+  .ctl{display:flex;gap:6px;align-items:center;padding:7px 10px;border-top:1px solid #22252d;background:#15171c}
+  select{background:#23262e;color:#d8dbe2;border:1px solid #333845;border-radius:5px;font-size:11px;padding:2px 5px;min-height:21px}
+  .t{flex:1;background:#0c0d10;font:11.5px/1.45 Consolas,monospace;color:#b9c0cc;padding:8px 10px;overflow:hidden}
+  .u{color:#fff}.u::before{content:"> ";color:#d97757}
+  .tool{color:#7cb7ff}.dim{color:#666d7a}.ok{color:#3fb96f}.warn{color:#f2c75c}
+  .in{border-top:1px solid #2a2e37;background:#0c0d10;padding:5px 10px;font:11.5px Consolas,monospace;color:#666d7a}
+  .rz{position:absolute;right:2px;bottom:1px;color:#5b6170;font-size:11px}
+  .mini{padding:6px 8px;font-size:11px;color:#9aa1ad}.mini em{color:#d8dbe2;font-style:normal}
+  .empty{border:1px dashed #333845;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#5b6170;grid-column:span 2}
+
+  /* v7: project-colored tile frame; chat + input sit inside it as separate panels */
+  .c{background:color-mix(in srgb,var(--pc,#2a2e37) 26%,#16181d);border:2px solid color-mix(in srgb,var(--pc,#2a2e37) 70%,#16181d)!important;padding:0 7px 7px;border-radius:10px}
+  .c.wait{box-shadow:0 0 0 3px rgba(232,179,57,.55)}
+  .c.block{box-shadow:0 0 0 3px rgba(229,83,75,.6)}
+  .hd{background:transparent;border-bottom:none;padding:6px 2px}
+  .t{border-radius:7px;margin-bottom:7px;border:1px solid rgba(0,0,0,.35)}
+  .ctl{border-radius:7px 7px 0 0;border:1px solid rgba(0,0,0,.35);border-bottom:none}
+  .inrow{border-radius:0 0 7px 7px;border:1px solid rgba(0,0,0,.35);border-top:1px solid #2a2e37}
+  .c > .inrow:nth-of-type(1){border-radius:7px}
+  .mini{background:#0c0d10;border-radius:7px;padding:7px 9px;border:1px solid rgba(0,0,0,.35)}
+  .rz{right:4px;bottom:2px;color:rgba(255,255,255,.35)}
+
+  /* v8: header buttons sit on dark chips so they read on any project color */
+  .hd .seg{background:#15171c;border-color:#343947}
+  .hd .seg span{color:#b9c0cc;padding:2px 8px}
+  .hd .seg span.on{color:#fff}
+  .hd .btn{background:#15171c;border:1px solid #343947;color:#d8dbe2}
+  .hd .sat{background:#15171c;border-color:#343947;opacity:1;filter:grayscale(1) brightness(1.3)}
+  .hd .sat.on{background:#1d3626;border-color:#3fb96f;filter:none}
+
+  /* v9: header buttons on near-black chips */
+  .hd .seg,.hd .btn,.hd .sat{background:#0b0c0f;border:1px solid #000;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+  .hd .seg span{color:#c9ced8}
+  .hd .sat.on{background:#0f2418;border-color:#3fb96f}
+
+  /* v10: header chips match the controls-row grey; green Send */
+  .hd .seg,.hd .btn,.hd .sat{background:#15171c;border:1px solid #0b0c0f;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+  .hd .sat.on{background:#15171c;border-color:#3fb96f}
+  .send{background:#2f9e5b}
+
+  /* v11: S/M/L content, pop-out and full-screen views */
+  .grid{grid-auto-flow:dense}
+  .t.qa .u{margin-top:2px}
+  .t.qa .a{color:#d8dbe2;margin:3px 0 10px;font-family:"Segoe UI",system-ui,sans-serif;font-size:12.5px;line-height:1.5}
+  .t.qa .hid{color:#5b6170;font-size:10.5px;margin:-6px 0 8px}
+  .t{overflow:auto}
+  .mini .last{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hd .btn,.hd .seg span{cursor:pointer}
+  .hd b[contenteditable=true]{outline:1px solid #d97757;border-radius:3px;padding:0 3px}
+  .ctx{display:none}.ctx.open{display:block}
+  .ctx .ci{cursor:pointer}.ctx .ci:first-child{background:none}.ctx .ci:hover{background:#343947}
+  .sws i{cursor:pointer}
+  .pop-bg{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(8,9,12,.45);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+  .pop-bg.open{display:flex}
+  .pop-win{width:min(1050px,82vw);height:78vh;display:flex}
+  .pop-win .c{flex:1;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+  .pop-hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font-size:12px;color:#c9ced8;background:rgba(0,0,0,.55);padding:4px 12px;border-radius:12px}
+  .fs{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;background:#0c0d10}
+  .fs.open{display:flex}
+  .fs-bar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#15171c;border-bottom:1px solid #2a2e37;font-size:12px}
+  .fs-bar b{color:#fff}
+  .fs .t{flex:1;border:none;border-radius:0;margin:0;padding:14px 18px;font-size:13px}
+  .fs .inrow{border-radius:0}
+  .ctx{z-index:35}
+  .pop-bg{z-index:60}.fs{z-index:65}
+  .hd{flex-wrap:nowrap;min-width:0}
+  .hd b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .hd .pill{white-space:nowrap;flex-shrink:0}
+  .hd .btn{padding:2px 6px}
+  .hd .seg span{padding:2px 6px}
+
+  .brief{max-width:1180px;margin:0 auto 40px;padding:28px 32px;background:#1b1e25;border:1px solid #2a2e37;border-radius:10px;line-height:1.55;font-size:14px}
+  .brief h1{margin-top:0;color:#fff}.brief h2{color:#fff;border-bottom:1px solid #2a2e37;padding-bottom:4px;margin-top:28px}.brief h3{color:#e9ecef;margin-top:20px}
+  .brief code{background:#0c0d10;padding:1px 5px;border-radius:4px}
+  .brief table{border-collapse:collapse;font-size:12px;margin:8px 0}.brief td,.brief th{border:1px solid #2a2e37;padding:3px 7px;text-align:left}
+  .brief th{background:#15171c}
+  .mock-label{max-width:1180px;margin:0 auto 10px;color:#9aa1ad;font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="brief">
+<h1>Mainframe — design brief</h1>
+<p><em>App name: <strong>Mainframe</strong> (placeholder — final name TBD).</em></p>
+<h2>What it is</h2>
+<p>A Windows desktop app that runs several Claude Code sessions (AI coding agents in a terminal) inside one window. Today the user juggles 4–5 separate CMD windows. They can't tell which session is waiting on them, and when they switch back they forget what they asked and where they left off.</p>
+<p>Each session is a <strong>real Claude Code terminal</strong> running inside the app. The app also reads each session's log files, so it can show a cleaner conversation view and live stats. None of this costs any extra AI tokens.</p>
+<h2>Who it's for</h2>
+<p>One developer running 4–5 sessions at once across different projects, on one large monitor.</p>
+<h2>What it must feel like</h2>
+<ul>
+<li><strong>Snappy.</strong> It's a tool you glance at dozens of times an hour. Every session's status should read at a glance.</li>
+<li><strong>Customizable.</strong> Themes, fonts, colors and styles. See "Customization" below.</li>
+<li><strong>Calm until it needs you.</strong> Motion and strong color are saved for "your turn" and "needs permission".</li>
+</ul>
+<h2>Screens and components</h2>
+<h3>Top bar (global)</h3>
+<ul>
+<li>App name.</li>
+<li>Subscription usage meters:</li>
+<li><strong>5-hour limit</strong> and <strong>weekly limit</strong>, each with % used and its reset time.</li>
+<li>The numbers can be a few minutes stale, so show "as of" on hover.</li>
+<li>Remote-session count ("🛰 2 remote").</li>
+<li>View switcher (Tiles / List).</li>
+<li>Search.</li>
+<li>"+ New session".</li>
+</ul>
+<h3>Tile view (main view)</h3>
+<p>Every tile is one live Claude Code session for one project. The mockup shows this view.</p>
+<ul>
+<li><strong>Header:</strong></li>
+<li>Drag grip, project color, project name and status pill.</li>
+<li>Buttons: remote (satellite) toggle, S/M/L size, pop out (⧉), full screen (⛶).</li>
+<li>The header buttons sit on dark chips, so they stay readable on any project color.</li>
+<li><strong>Frame:</strong> each tile is framed in its project color, with a tinted background and border. The chat panel and the controls/input panel sit inside the frame as separate dark rounded panels.</li>
+<li><strong>Status:</strong></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Color</th>
+<th>Treatment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Working</td>
+<td>Blue</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Your turn</td>
+<td>Yellow</td>
+<td>Glow or pulse</td>
+</tr>
+<tr>
+<td>Needs permission</td>
+<td>Red</td>
+<td>Glow or pulse</td>
+</tr>
+<tr>
+<td>Idle</td>
+<td>Grey</td>
+<td>Shows how long it's been idle</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Sizes:</strong></li>
+<li><strong>S, status strip:</strong> header plus one line. The line is Claude's latest message, or "Last: …" when idle. When a permission is pending it shows the question with inline Yes/No buttons. No input.</li>
+<li><strong>M, conversation:</strong> only the user's questions and Claude's text replies, in readable prose. Tool calls collapse into a dim "· 3 tool calls hidden" line. Has an input.</li>
+<li><strong>L, full terminal:</strong> everything, including tool calls and their output, plus the controls row, stats and input.</li>
+<li><strong>Controls row (just above the input):</strong></li>
+<li>Dropdowns: model (Opus / Sonnet / Haiku), thinking level (low / medium / high / max), verbosity (on / off).</li>
+<li>Token and limit stats for the session, right-aligned.</li>
+<li><strong>Input row:</strong></li>
+<li>A padded text field on its own background.</li>
+<li>Green <strong>Send</strong> button. Enter also sends; Shift+Enter adds a new line.</li>
+<li><strong>Cancel</strong> button, which stops Claude like Esc does.</li>
+<li><strong>Satellite:</strong> turns remote access on or off <strong>per project</strong>. Green means on, grey means off.</li>
+<li><strong>Right-click the header:</strong> Rename…, project color swatches, Open folder, Close session.</li>
+<li><strong>Moving and resizing:</strong> drag tiles to rearrange them, and resize them from the corner.</li>
+</ul>
+<h3>Pop-out view (⧉)</h3>
+<ul>
+<li>A large centered window with one session's full terminal.</li>
+<li>The rest of the app blurs behind it.</li>
+<li>Clicking the background or pressing Esc closes it.</li>
+</ul>
+<h3>Full-screen view (⛶)</h3>
+<ul>
+<li>One session fills the app as a plain terminal, with no tile frame and no other projects visible.</li>
+<li>A slim top bar shows the name, status, model/thinking/verbosity and "Exit full screen (Esc)".</li>
+<li>The input sits at the bottom.</li>
+</ul>
+<h3>List view (not mocked yet; please design it)</h3>
+<ul>
+<li>A Claude Desktop-style layout.</li>
+<li>Sessions are listed down the left, each with its color and status dot.</li>
+<li>The selected session fills the right side, with the same controls row and input as a tile.</li>
+</ul>
+<h3>Question history (per session)</h3>
+<ul>
+<li>A side panel listing everything the user has asked in that session, each with Claude's answer summarized underneath.</li>
+<li>Clicking an entry jumps to that point in the session.</li>
+<li>It fixes the "what did I ask to get that answer?" problem.</li>
+</ul>
+<h3>Agents view</h3>
+<p>Claude often starts helper agents (subagents) inside a session.
+- <strong>Per tile:</strong> a small, expandable tree of that session's agents. Each shows its task, running or finished, how long it has run, and its tokens. Clicking one shows what it read, ran and returned.
+- <strong>Background tasks:</strong> long-running commands such as test runs or dev servers, listed with their status.
+- <strong>All-sessions panel:</strong> every agent running across all projects in one place.
+- <strong>Agent library:</strong> the custom agents available to use.</p>
+<h3>Navigation and quality-of-life</h3>
+<ul>
+<li><strong>Search across all sessions' history.</strong></li>
+<li><strong>Quick switcher:</strong> Ctrl+K, type part of a project name, and jump to it.</li>
+<li><strong>Keyboard shortcuts:</strong></li>
+<li>Ctrl+1–9 jump to a tile.</li>
+<li>One key jumps to the next session waiting on you.</li>
+<li><strong>Prompt snippets:</strong> saved prompts sent with one click, such as "run the tests and fix failures".</li>
+<li><strong>Restore on launch:</strong> reopens the previous sessions and layout.</li>
+<li><strong>Tray icon:</strong> shows a badge with the number of sessions waiting on you.</li>
+<li><strong>Windows Explorer:</strong> right-click a folder → "Open in Mainframe". It isn't a screen to design, but it's how many sessions start.</li>
+</ul>
+<h3>Customization (settings panel)</h3>
+<ul>
+<li><strong>Themes:</strong></li>
+<li>Dark (default), light, and several presets.</li>
+<li>Any theme can be edited and saved under a new name.</li>
+<li><strong>Fonts:</strong> separate choices for the interface and the terminal, each with its own size. Ctrl+scroll zooms the terminal in one tile.</li>
+<li><strong>Colors:</strong> project color per tile, a global accent color, and a terminal color scheme (importable from Windows Terminal).</li>
+<li><strong>Styles:</strong></li>
+<li>Tile frame: thick color frame, thin border, or none.</li>
+<li>Corners: rounded or square.</li>
+<li>Density: compact or roomy.</li>
+<li>"Your turn" alert: pulse, steady glow, or color only, with an optional sound.</li>
+</ul>
+<h3>Theme set (reuse from the user's Comfy app)</h3>
+<p>These are the user's existing themes. Mainframe should ship with the same ten. Hex values, no <code>#</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Theme</th>
+<th>page</th>
+<th>well</th>
+<th>card</th>
+<th>hover</th>
+<th>border</th>
+<th>text</th>
+<th>bright</th>
+<th>muted</th>
+<th>accent</th>
+<th>ok</th>
+<th>warn</th>
+<th>err</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Comfy Dark (default)</td>
+<td>1a1b1e</td>
+<td>141517</td>
+<td>25262b</td>
+<td>2c2e33</td>
+<td>373a40</td>
+<td>c1c2c5</td>
+<td>e9ecef</td>
+<td>909296</td>
+<td>228be6</td>
+<td>69db7c</td>
+<td>ffc078</td>
+<td>ff8787</td>
+</tr>
+<tr>
+<td>GitHub Light</td>
+<td>f6f8fa</td>
+<td>eaeef2</td>
+<td>ffffff</td>
+<td>f3f4f6</td>
+<td>d0d7de</td>
+<td>24292f</td>
+<td>1f2328</td>
+<td>57606a</td>
+<td>0969da</td>
+<td>197c36</td>
+<td>916100</td>
+<td>cf222e</td>
+</tr>
+<tr>
+<td>GitHub Dark</td>
+<td>0d1117</td>
+<td>010409</td>
+<td>161b22</td>
+<td>1f2630</td>
+<td>30363d</td>
+<td>c9d1d9</td>
+<td>f0f6fc</td>
+<td>8b949e</td>
+<td>2f81f7</td>
+<td>3fb950</td>
+<td>d29922</td>
+<td>f85149</td>
+</tr>
+<tr>
+<td>One Dark</td>
+<td>282c34</td>
+<td>21252b</td>
+<td>2c313a</td>
+<td>333842</td>
+<td>3e4451</td>
+<td>abb2bf</td>
+<td>d7dae0</td>
+<td>9399a5</td>
+<td>61afef</td>
+<td>98c379</td>
+<td>e5c07b</td>
+<td>e37a83</td>
+</tr>
+<tr>
+<td>Dracula</td>
+<td>282a36</td>
+<td>21222c</td>
+<td>303341</td>
+<td>3a3d4e</td>
+<td>44475a</td>
+<td>e2e2dc</td>
+<td>f8f8f2</td>
+<td>a3a7c0</td>
+<td>bd93f9</td>
+<td>50fa7b</td>
+<td>ffb86c</td>
+<td>ff6d6d</td>
+</tr>
+<tr>
+<td>Tokyo Night</td>
+<td>1a1b26</td>
+<td>16161e</td>
+<td>1f2335</td>
+<td>292e42</td>
+<td>3b4261</td>
+<td>a9b1d6</td>
+<td>c0caf5</td>
+<td>838aad</td>
+<td>7aa2f7</td>
+<td>9ece6a</td>
+<td>e0af68</td>
+<td>f7768e</td>
+</tr>
+<tr>
+<td>Nord</td>
+<td>2e3440</td>
+<td>272c36</td>
+<td>3b4252</td>
+<td>434c5e</td>
+<td>4c566a</td>
+<td>d8dee9</td>
+<td>eceff4</td>
+<td>a7afbc</td>
+<td>88c0d0</td>
+<td>a3be8c</td>
+<td>ebcb8b</td>
+<td>d8a1a6</td>
+</tr>
+<tr>
+<td>Catppuccin Mocha</td>
+<td>1e1e2e</td>
+<td>181825</td>
+<td>313244</td>
+<td>3a3b52</td>
+<td>45475a</td>
+<td>bac2de</td>
+<td>cdd6f4</td>
+<td>a6adc8</td>
+<td>cba6f7</td>
+<td>a6e3a1</td>
+<td>fab387</td>
+<td>f38ba8</td>
+</tr>
+<tr>
+<td>Gruvbox Dark</td>
+<td>282828</td>
+<td>1d2021</td>
+<td>32302f</td>
+<td>3c3836</td>
+<td>504945</td>
+<td>ebdbb2</td>
+<td>fbf1c7</td>
+<td>bdae93</td>
+<td>fabd2f</td>
+<td>b8bb26</td>
+<td>fe8019</td>
+<td>fb6957</td>
+</tr>
+<tr>
+<td>Solarized Light</td>
+<td>fdf6e3</td>
+<td>eee8d5</td>
+<td>fffcf4</td>
+<td>f5efdc</td>
+<td>d9d2bd</td>
+<td>4f636a</td>
+<td>073642</td>
+<td>556266</td>
+<td>268bd2</td>
+<td>606f00</td>
+<td>846300</td>
+<td>c22c29</td>
+</tr>
+</tbody>
+</table>
+<p>Token meanings:
+- <strong>page:</strong> app background
+- <strong>well:</strong> recessed areas: terminal, inputs, nav
+- <strong>card:</strong> panels
+- <strong>bright:</strong> headings and strong text
+- <strong>ok / warn / err:</strong> also drive the Working, Your turn and Needs permission states</p>
+<p><strong>Theme picker:</strong>
+- A popover with a 2×5 grid of theme tiles.
+- Hovering a tile previews it live, clicking keeps it, and Esc cancels.
+- It opens from a chip in the top bar and from Settings › Appearance.</p>
+<p><strong>Shared style traits from Comfy:</strong>
+- <strong>Corner radius:</strong> 8px default, 6px small items, 12px popovers.
+- <strong>Type scale (pt):</strong> caption 8, body 9, subhead 10.5, title 12, page 15. Section labels are caption size, weight 600, uppercase, letter-spaced.
+- <strong>Motion:</strong> 120/180/240 ms, cubic-bezier(.2,.7,.2,1).
+- <strong>Selection:</strong> accent-tinted fill with an accent border.</p>
+<h2>Please explore</h2>
+<ol>
+<li>A polished visual direction for the tile view in Comfy Dark, then the same screen in 2–3 of the other themes (one light) to prove the theming holds up.</li>
+<li>The list view.</li>
+<li>"Your turn" and "needs permission" treatments that are clear but unobtrusive.</li>
+<li>The settings / customization panel.</li>
+<li>The agents view: the tree on a tile and the all-sessions panel.</li>
+<li>Question history and the Ctrl+K quick switcher.</li>
+<li>An empty state: no sessions yet, with "+ New session" and recent projects.</li>
+</ol>
+<h2>Out of scope for now</h2>
+<p>Predefined layout presets. They'll come after this design pass.</p>
+<h2>Constraints</h2>
+<ul>
+<li><strong>Toolkit:</strong> it will be built with Python and Qt (PySide6).</li>
+<li>Favor flat surfaces, borders, rounded corners and simple animations (pulse, fade).</li>
+<li>A blurred backdrop behind the pop-out is fine. Avoid glassmorphism everywhere else and avoid web-only effects.</li>
+<li><strong>Density:</strong> chat must stay readable down to M size. Terminal output is monospace.</li>
+<li><strong>Platform:</strong> Windows 11. It should feel at home next to Windows Terminal and VS Code.</li>
+</ul>
+</div>
+<div class="mock-label">Interactive wireframe: click S/M/L, ⧉ pop out, ⛶ full screen, 🛰 remote; right-click a tile header</div>
+
+<!-- Interactive: click S/M/L to resize a tile, ⧉ to pop out, ⛶ for full screen, 🛰 to toggle remote, right-click a tile header for rename/color. -->
+<div id="stage">
+
+  <div class="hub">
+    <div class="top">
+      <span class="brand">Mainframe</span>
+      <span class="lim">5-hr <span class="bar"><i style="width:62%"></i></span> 62% · 3:40 PM</span>
+      <span class="lim">Weekly <span class="bar"><i style="width:38%"></i></span> 38% · Mon 9 AM</span>
+      <span class="sp"></span>
+      <span class="lim" id="remoteCount">🛰 2 remote</span>
+      <button class="btn">Tiles ▾</button>
+      <button class="btn">+ New</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="ctx" id="ctx">
+    <div class="ci" data-act="rename">✎ Rename…</div>
+    <div class="ci">Project color <span class="sws" id="sws"></span></div>
+    <div class="ci">📂 Open folder</div>
+    <div class="ci" style="color:#ff8a82">✕ Close session</div>
+  </div>
+
+  <div class="pop-bg" id="popBg"><div class="pop-win" id="popWin"></div><div class="pop-hint">Click outside or press Esc to close</div></div>
+  <div class="fs" id="fsView"></div>
+</div>
+
+<script id="app">
+(function(){
+  const TILES = [
+    { name:'OldApp', color:'#4da3ff', size:'L', status:'work', remote:true, model:'Opus 5.5', think:'max', verbose:'on', stats:'1.2M tok · 21% of 5-hr',
+      last:'Running pytest…',
+      full:`<div class="u">the tray icon flickers when usage refreshes, fix it</div><br>
+● I'll look at how the tray icon gets redrawn.<br>
+<span class="tool">● Read</span>(app/ui/tray.py) <span class="dim">⎿ 214 lines</span><br>
+The icon is rebuilt from scratch on every 5s tick, even when nothing changed. I'll cache it and only swap when the value changes.<br>
+<span class="tool">● Edit</span>(app/ui/tray.py) <span class="dim">⎿ Updated 12 lines</span><br>
+<span class="tool">● Bash</span>(pytest -q) <span class="dim">⎿</span> <span class="ok">1624 passed</span><br>
+<span class="dim">✻ Thinking…</span>`,
+      qa:[['the tray icon flickers when usage refreshes, fix it','The icon is rebuilt from scratch on every 5s tick, even when nothing changed. I\'ll cache it and only swap when the value changes.',3]] },
+    { name:'CrossLister', color:'#3fb96f', size:'M', status:'wait', remote:true, model:'Sonnet 5.5', think:'high', verbose:'off', stats:'412k tok · 8% of 5-hr',
+      last:'Added 3 retries with backoff. Want me to run the tests?',
+      full:`<div class="u">why does the eBay upload fail sometimes?</div><br>
+<span class="tool">● Grep</span>("429", api/) <span class="dim">⎿ 2 matches</span><br>
+<span class="tool">● Read</span>(api/ebay.py) <span class="dim">⎿ 310 lines</span><br>
+eBay returns 429 when you list more than 5 items a second. The upload doesn't retry, so those items are silently dropped.<br><br>
+<div class="u">add retry to the eBay upload</div><br>
+<span class="tool">● Edit</span>(api/ebay.py) <span class="dim">⎿ Updated 18 lines</span><br>
+Added 3 retries with backoff. Want me to run the tests?`,
+      qa:[['why does the eBay upload fail sometimes?','eBay returns 429 when you list more than 5 items a second. The upload doesn\'t retry, so those items are silently dropped.',2],
+          ['add retry to the eBay upload','Added 3 retries with backoff. Want me to run the tests?',1]] },
+    { name:'PokemonInvestments', color:'#ffb020', size:'S', status:'block', remote:false, model:'Sonnet 5.5', think:'medium', verbose:'off', stats:'96k tok · 2% of 5-hr',
+      perm:'Allow Bash(pip install prophet)?', last:'Allow Bash(pip install prophet)?',
+      full:`<div class="u">refresh SV price seeds</div><br>
+<span class="tool">● Read</span>(app/forecasting/prophet_model.py) <span class="dim">⎿ 88 lines</span><br>
+Prophet isn't installed, so the 5–10 year forecast falls back to linear. I'll install it.<br><br>
+<span class="warn">● Bash(pip install prophet)</span><br>
+<span class="warn">  Allow this command?  ❯ 1. Yes   2. Yes, don't ask again   3. No</span>`,
+      qa:[['refresh SV price seeds','Prophet isn\'t installed, so the 5–10 year forecast falls back to linear. I\'ll install it.',1]] },
+    { name:'strip-club-gdd', color:'#c77dff', size:'S', status:'idle', idle:'2h', remote:false, model:'Opus 5.5', think:'high', verbose:'off', stats:'230k tok · —',
+      last:'Sprint 3 written to docs/sprints.md',
+      full:`<div class="u">draft sprint 3 tasks</div><br>
+<span class="tool">● Write</span>(docs/sprints.md) <span class="dim">⎿ 64 lines</span><br>
+Sprint 3 written to docs/sprints.md: 9 tasks, focused on the bar-crawl loop and the first two venues.`,
+      qa:[['draft sprint 3 tasks','Sprint 3 written to docs/sprints.md: 9 tasks, focused on the bar-crawl loop and the first two venues.',1]] }
+  ];
+  const PILL = { work:['p-work','Working…'], wait:['p-wait','Your turn'], block:['p-block','Permission'], idle:['p-idle','Idle'] };
+  const SWATCHES = ['#ff4d4f','#ffb020','#3fb96f','#4da3ff','#c77dff','#9aa1ad'];
+  const grid = document.getElementById('grid'), popBg = document.getElementById('popBg'), popWin = document.getElementById('popWin'),
+        fsView = document.getElementById('fsView'), ctx = document.getElementById('ctx');
+  let ctxTile = null;
+
+  const pill = t => { const [c, l] = PILL[t.status]; return `<span class="pill ${c}">${l}${t.status === 'idle' ? ' ' + t.idle : ''}</span>`; };
+  const ctl = t => `<div class="ctl">
+      <select><option>${t.model}</option><option>Opus 5.5</option><option>Sonnet 5.5</option><option>Haiku 5.5</option></select>
+      <select><option>Thinking: ${t.think}</option><option>Thinking: low</option><option>Thinking: medium</option><option>Thinking: high</option><option>Thinking: max</option></select>
+      <select><option>Verbose: ${t.verbose}</option><option>Verbose: on</option><option>Verbose: off</option></select>
+      <span class="sp"></span><span style="font-size:10px;color:#7d8491">${t.stats}</span></div>`;
+  const input = t => `<div class="inrow"><span class="in">&gt; type a message… <span class="dim">(Enter sends, Shift+Enter new line)</span></span>
+      <button class="send">Send ↵</button>${t.status === 'work' ? '<button class="cancel">■ Cancel</button>' : ''}</div>`;
+  const qa = t => t.qa.map(([q, a, n]) => `<div class="u">${q}</div><div class="hid">· ${n} tool call${n > 1 ? 's' : ''} hidden</div><div class="a">${a}</div>`).join('');
+  const header = (t, i, opts = {}) => `<div class="hd" data-i="${i}"><span class="grip">⋮⋮</span><span class="pdot"></span>
+      <b>${t.name}</b>${pill(t)}<span class="sp"></span>
+      <span class="sat ${t.remote ? 'on' : ''}" data-act="remote" title="Remote ${t.remote ? 'ON' : 'OFF'}">🛰</span>
+      ${opts.noSize ? '' : `<span class="seg">${['S','M','L'].map(s => `<span data-act="size" data-size="${s}" class="${t.size === s ? 'on' : ''}">${s}</span>`).join('')}</span>`}
+      <span class="btn" data-act="pop" title="Pop out">⧉</span>
+      <span class="btn" data-act="fs" title="Full screen">⛶</span>
+      ${opts.close ? '<span class="btn" data-act="closepop" title="Close">✕</span>' : ''}</div>`;
+
+  function body(t){
+    if (t.size === 'S') {
+      if (t.status === 'block') return `<div class="mini"><span class="warn">${t.perm}</span> &nbsp;<span class="btn">Yes</span> <span class="btn">No</span></div>`;
+      return `<div class="mini"><span class="last">${t.status === 'wait' ? '<span class="warn">Claude:</span> ' : 'Last: '}<em>${t.last}</em></span></div>`;
+    }
+    if (t.size === 'M') return `<div class="t qa">${qa(t)}</div>${input(t)}`;
+    return `<div class="t">${t.full}</div>${ctl(t)}${input(t)}`;
+  }
+  function render(){
+    grid.innerHTML = TILES.map((t, i) => `<div class="c ${t.size} ${t.status === 'wait' ? 'wait' : t.status === 'block' ? 'block' : ''}" style="--pc:${t.color}"
+       >${header(t, i)}${body(t)}${t.size === 'S' ? '' : '<span class="rz">◢</span>'}</div>`).join('')
+      + '<div class="empty">+ drop a tile here</div>';
+    grid.querySelectorAll('.t').forEach(el => el.scrollTop = el.scrollHeight);
+    document.getElementById('remoteCount').textContent = '🛰 ' + TILES.filter(t => t.remote).length + ' remote';
+  }
+  function openPop(i){
+    const t = TILES[i];
+    popWin.innerHTML = `<div class="c L" style="--pc:${t.color}">${header(t, i, { noSize: true, close: true })}<div class="t">${t.full}</div>${ctl(t)}${input(t)}</div>`;
+    popBg.classList.add('open');
+  }
+  function openFs(i){
+    const t = TILES[i];
+    fsView.innerHTML = `<div class="fs-bar" data-i="${i}"><span class="pdot" style="--pc:${t.color}"></span><b>${t.name}</b>${pill(t)}<span class="sp"></span>
+        <select><option>${t.model}</option></select><select><option>Thinking: ${t.think}</option></select><select><option>Verbose: ${t.verbose}</option></select>
+        <span class="btn" data-act="exitfs" title="Esc">Exit full screen (Esc)</span></div>
+      <div class="t">${t.full}</div>${input(t)}`;
+    popBg.classList.remove('open');
+    fsView.classList.add('open');
+  }
+  const closeAll = () => { popBg.classList.remove('open'); fsView.classList.remove('open'); ctx.classList.remove('open'); };
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#ctx')) ctx.classList.remove('open');
+    if (e.target === popBg) { closeAll(); return; }
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    const hd = a.closest('[data-i]'), i = hd ? +hd.dataset.i : -1, t = TILES[i];
+    switch (a.dataset.act) {
+      case 'size': t.size = a.dataset.size; render(); break;
+      case 'remote': t.remote = !t.remote; render(); if (popBg.classList.contains('open')) openPop(i); break;
+      case 'pop': openPop(i); break;
+      case 'fs': openFs(i); break;
+      case 'closepop': case 'exitfs': closeAll(); break;
+      case 'rename': {
+        ctx.classList.remove('open');
+        const b = grid.querySelector(`.hd[data-i="${ctxTile}"] b`); b.contentEditable = true; b.focus();
+        document.getSelection().selectAllChildren(b);
+        b.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); b.blur(); } };
+        b.onblur = () => { TILES[ctxTile].name = b.textContent.trim() || TILES[ctxTile].name; render(); };
+        break;
+      }
+    }
+  });
+  document.addEventListener('contextmenu', e => {
+    const hd = e.target.closest('#grid .hd'); if (!hd) return;
+    e.preventDefault(); ctxTile = +hd.dataset.i;
+    document.getElementById('sws').innerHTML = SWATCHES.map(c => `<i data-c="${c}" style="background:${c}${c === TILES[ctxTile].color ? ';outline:2px solid #fff' : ''}"></i>`).join('');
+    const host = ctx.offsetParent || document.body, r = host.getBoundingClientRect();
+    ctx.style.left = (e.clientX - r.left) + 'px'; ctx.style.top = (e.clientY - r.top) + 'px';
+    ctx.classList.add('open');
+  });
+  document.getElementById('sws').addEventListener('click', e => { const c = e.target.dataset.c; if (c) { TILES[ctxTile].color = c; ctx.classList.remove('open'); render(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+  render();
+})();
+</script>
+</body>
+</html>

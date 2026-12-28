@@ -1,0 +1,34 @@
+/* Fallback values (Comfy Dark) for before the theme is applied; theme/SettingsContext.tsx sets these on <html>. */
+:root {
+  --page: #1a1b1e;
+  --well: #141517;
+  --card: #25262b;
+  --hover: #2c2e33;
+  --border: #373a40;
+  --text: #c1c2c5;
+  --bright: #e9ecef;
+  --muted: #909296;
+  --faint: #5b5c60;
+  --accent: #228be6;
+  --accent-hover: #3695e7;
+  --accent-soft: #24384d;
+  --ok: #69db7c;
+  --warn: #ffc078;
+  --err: #ff8787;
+  --on-accent: #101113;
+  --on-ok: #101113;
+  --on-warn: #101113;
+  --on-err: #101113;
+  --chip: #141517;
+  --tint-accent: #253649;
+  --tint-ok: #304338;
+  --tint-warn: #483f37;
+  --tint-err: #48363a;
+  --shadow: #000000;
+  --scrim: #000000;
+  --on-swatch: #101113;
+  --color-scheme: dark;
+  --font-ui: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+  --text-scale: 1;
+}

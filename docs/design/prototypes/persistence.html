@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mainframe — Persistence mockup (throwaway)</title>
+<style>
+  :root { --page:#0b0c0f; --well:#121419; --card:#171a20; --border:#272b33; --text:#c9ced8; --muted:#7c8494; --bright:#f1f3f7; --ok:#3fb950; --warn:#e3b341; --err:#f85149; --blue:#58a6ff; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--page); color: var(--text); font: 13px/1.45 "Segoe UI", system-ui, sans-serif; }
+  .top { position: relative; z-index: 70; height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; background: var(--well); border-bottom: 1px solid var(--border); }
+  .top .name { color: var(--bright); font-weight: 700; }
+  .top .ver { color: var(--muted); font-size: 11px; }
+  .top .sp { flex: 1; }
+  .btn { font: inherit; font-size: 12px; font-weight: 600; color: var(--bright); background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+  .btn:hover { border-color: var(--muted); }
+  .btn.primary { color: #101113; background: var(--blue); border-color: var(--blue); }
+  .btn.danger { color: #101113; background: var(--err); border-color: var(--err); }
+  .btn:active { transform: scale(.94); }
+  .scenes { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+  .scenes button { font: inherit; font-size: 12px; color: var(--muted); background: var(--card); border: 0; padding: 5px 12px; cursor: pointer; }
+  .scenes button[aria-pressed="true"] { color: var(--bright); background: #2b303a; }
+  .note { position: fixed; left: 12px; bottom: 10px; z-index: 90; max-width: 560px; font-size: 11.5px; color: var(--muted); background: #000a; border: 1px solid var(--border); border-radius: 7px; padding: 6px 10px; }
+
+  /* The app behind */
+  .app { position: absolute; inset: 44px 0 0 0; display: grid; grid-template-columns: 170px 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; padding: 8px; }
+  .side { grid-row: 1 / 3; display: flex; flex-direction: column; gap: 6px; }
+  .chip { height: 30px; border-radius: 7px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; gap: 8px; overflow: hidden; color: var(--bright); font-size: 12px; }
+  .chip i { width: 6px; align-self: stretch; background: var(--c); }
+  .tile { border-radius: 9px; border: 2px solid var(--c); background: #0c0d10; overflow: hidden; display: flex; flex-direction: column; }
+  .tile header { height: 30px; flex: none; background: color-mix(in srgb, var(--c) 28%, var(--well)); color: var(--bright); display: flex; align-items: center; gap: 8px; padding: 0 10px; font-weight: 600; }
+  .tile header .sp { flex: 1; }
+  .tile header small { font-weight: 400; color: var(--muted); }
+  .tile pre { margin: 0; padding: 10px; font: 12px/1.5 "Cascadia Code", Consolas, monospace; color: #8b93a3; white-space: pre-wrap; }
+  .tile .resuming { flex: 1; display: grid; place-items: center; color: var(--muted); }
+  .tile .resuming span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; border: 2px solid var(--muted); border-top-color: transparent; animation: spin .8s linear infinite; vertical-align: -1px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tile .gone { flex: 1; display: grid; place-content: center; gap: 10px; text-align: center; color: var(--muted); padding: 16px; }
+  .tile .gone b { color: var(--bright); }
+
+  /* Overlays */
+  .back { position: fixed; inset: 0; z-index: 50; background: #05060acc; backdrop-filter: blur(6px); display: none; }
+  .back[data-open] { display: block; animation: fade .16s ease-out; }
+  @keyframes fade { from { opacity: 0; } }
+  .dialog { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 460px; background: var(--well); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; box-shadow: 0 20px 60px #000c; animation: pop .2s cubic-bezier(.34,1.3,.5,1); }
+  @keyframes pop { from { transform: translate(-50%, -46%) scale(.96); opacity: 0; } }
+  .dialog h2 { margin: 0 0 4px; font-size: 16px; color: var(--bright); }
+  .dialog .sub { color: var(--muted); margin-bottom: 14px; }
+  .opt { display: flex; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer; background: var(--card); }
+  .opt[data-on] { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+  .opt .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); flex: none; margin-top: 2px; }
+  .opt[data-on] .dot { border-color: var(--blue); background: radial-gradient(var(--blue) 45%, transparent 50%); }
+  .opt b { color: var(--bright); display: block; }
+  .opt small { color: var(--muted); }
+  .warnbox { border: 1px solid #e3b34166; background: #e3b34114; border-radius: 8px; padding: 10px 12px; margin: 4px 0 12px; color: var(--warn); }
+  .warnbox ul { margin: 6px 0 0; padding-left: 18px; color: var(--text); }
+  .warnbox li i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--c); margin-right: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row .sp { flex: 1; }
+  label.check { display: flex; align-items: center; gap: 7px; color: var(--muted); cursor: pointer; }
+  .toast { position: fixed; right: 16px; bottom: 16px; z-index: 60; background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 10px 14px; box-shadow: 0 12px 30px #000a; display: flex; gap: 12px; align-items: center; animation: rise .25s ease-out; }
+  .toast a { color: var(--blue); cursor: pointer; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+  /* Catch up */
+  .panel { position: absolute; inset: 56px 40px 28px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
+  .bar { display: flex; align-items: center; gap: 10px; }
+  .bar h1 { margin: 0; font-size: 16px; color: var(--bright); }
+  .bar .subt { color: var(--muted); font-size: 12px; }
+  .filter { width: 340px; font: inherit; color: var(--bright); background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; outline: none; }
+  .filter:focus { border-color: var(--blue); }
+  .group { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-top: 6px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+  .card { border-radius: 10px; background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--c); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; animation: rise .22s ease-out both; }
+  .card.outside { border-style: dashed; border-left-style: solid; background: transparent; }
+  .card .head { display: flex; align-items: center; gap: 8px; }
+  .card .nm { color: var(--bright); font-weight: 650; font-size: 14px; }
+  .card .sp { flex: 1; }
+  .pill { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+  .pill.waiting { color: var(--warn); border-color: #e3b34166; background: #e3b3411a; }
+  .pill.working { color: var(--blue); border-color: #58a6ff55; }
+  .ago, .where { color: var(--muted); font-size: 11px; }
+  .q { color: var(--bright); } .q b { color: var(--c); }
+  .a { color: #aab1be; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card .acts { display: flex; gap: 6px; margin-top: 2px; }
+  .remind { font-size: 12px; color: var(--warn); border: 1px solid #e3b34155; background: #e3b34112; border-radius: 7px; padding: 6px 9px; }
+
+  /* Picker */
+  .picker { width: 620px; padding: 0; }
+  .picker .ph { padding: 16px 18px 10px; border-bottom: 1px solid var(--border); }
+  .path { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  .path input { flex: 1; font: 12px "Cascadia Code", Consolas, monospace; color: var(--bright); background: var(--card); border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px; }
+  .convs { max-height: 380px; overflow: auto; padding: 8px 10px; }
+  .conv { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 10px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+  .conv:hover { background: var(--card); }
+  .conv[data-sel] { background: var(--card); border-color: var(--blue); }
+  .conv .first { color: var(--bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv .last { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv .meta { color: var(--muted); font-size: 11px; text-align: right; white-space: nowrap; }
+  .tag { font-size: 10px; font-weight: 700; padding: 0 6px; border-radius: 4px; margin-left: 6px; }
+  .tag.open { color: #101113; background: var(--ok); }
+  .tag.outside { color: var(--warn); border: 1px solid #e3b34177; }
+  .newc .first { color: var(--blue); font-weight: 600; }
+  .more { display: block; text-align: center; color: var(--blue); padding: 8px; cursor: pointer; font-size: 12px; }
+  .pf { display: flex; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border); align-items: center; }
+  .pf .sp { flex: 1; }
+  mark { background: #58a6ff44; color: var(--bright); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="name">Mainframe <span class="ver">v0.7.0 mockup</span></span>
+  <span class="scenes" id="scenes">
+    <button data-s="close" aria-pressed="true">1 · Closing</button>
+    <button data-s="reopen">2 · Reopening</button>
+    <button data-s="outside">3 · Outside sessions</button>
+    <button data-s="picker">4 · Resume earlier</button>
+  </span>
+  <span class="sp"></span>
+  <button class="btn" id="catchBtn">Catch up</button>
+  <button class="btn primary" id="newBtn">+ New session</button>
+</div>
+
+<div class="app" id="app"></div>
+<div class="back" id="back"></div>
+<div id="toast"></div>
+<div class="note" id="note"></div>
+
+<script>
+const S = [
+  { n: 'api-server', c: '#58a6ff', st: 'working', q: 'add rate limiting to the login route', a: 'Adding a token bucket in middleware/limit.ts…' },
+  { n: 'docs-site', c: '#bc8cff', st: 'working', q: 'rewrite the install page for Windows', a: 'Updating docs/install.md with the winget steps…' },
+  { n: 'Mainframe', c: '#3fb950', st: 'waiting', q: 'proceed with plan 7', a: 'Should the picker also search question text?' },
+  { n: 'pixel3d', c: '#f0883e', st: 'idle', q: 'export the batch as 3MF', a: 'Done. 12 files written to out/batch-07.' },
+];
+const OUT = [
+  { n: 'OldApp', c: '#ff7b72', path: 'D:\\Git\\OldApp', ago: 'active 2m ago', q: 'why does the weather trait flicker', a: 'The fetch runs twice on resume; I can debounce it.' },
+  { n: 'CrossLister', c: '#39c5cf', path: 'D:\\Git\\CrossLister', ago: 'active 9m ago', q: 'check the eBay sandbox token', a: 'The token expired yesterday. Want me to refresh it?' },
+];
+const $ = id => document.getElementById(id);
+let scene = 'close', closeOpt = 'keep', working = true, remember = false;
+
+function tiles(mode) {
+  const open = S.slice(0, 3), mins = [S[3]];
+  const side = `<div class="side">${mins.map(s => `<div class="chip" style="--c:${s.c}"><i></i>${s.n}</div>`).join('')}</div>`;
+  const body = (s, i) => {
+    if (mode === 'resuming' && i < 2) return `<div class="resuming"><span>Resuming conversation…</span></div>`;
+    if (mode !== 'live' && i === 2) return `<div class="gone"><b>Can't reopen this session</b>The folder D:\\Git\\old-site is gone.<span><button class="btn">Remove tile</button> <button class="btn">Pick another folder</button></span></div>`;
+    return `<pre>&gt; ${s.q}\n\n● ${s.a}</pre>`;
+  };
+  const pos = ['grid-column:2;grid-row:1', 'grid-column:3;grid-row:1', 'grid-column:2 / 4;grid-row:2'];
+  return side + open.map((s, i) => {
+    const t = mode !== 'live' && i === 2 ? { ...s, n: 'old-site', c: '#6e7681' } : s;
+    return `<div class="tile" style="--c:${t.c};${pos[i]}"><header>${t.n}<span class="sp"></span><small>${mode === 'resuming' && i < 2 ? 'resuming' : t.st}</small></header>${body(t, i)}</div>`;
+  }).join('');
+}
+
+function closeDialog() {
+  const w = S.filter(s => s.st === 'working');
+  const warn = working && w.length ? `<div class="warnbox"><b>${w.length} sessions are still working</b>
+    <ul>${w.map(s => `<li><i style="--c:${s.c}"></i>${s.n}: ${s.a}</li>`).join('')}</ul>
+    <div style="margin-top:6px;color:var(--muted)">Closing stops them partway through. Their conversations are saved; the unfinished reply is lost.</div></div>` : '';
+  return `<div class="dialog" onclick="event.stopPropagation()">
+    <h2>Close Mainframe?</h2>
+    <div class="sub">${S.length} sessions are open.</div>
+    ${warn}
+    <div class="opt" ${closeOpt === 'keep' ? 'data-on' : ''} onclick="closeOpt='keep';render()"><span class="dot"></span><span><b>Keep them for next time</b><small>They reopen where you left off, in the same layout.</small></span></div>
+    <div class="opt" ${closeOpt === 'all' ? 'data-on' : ''} onclick="closeOpt='all';render()"><span class="dot"></span><span><b>Close all sessions</b><small>Next time starts empty. You can still resume any of them from New session.</small></span></div>
+    <div class="row" style="margin-top:12px">
+      <label class="check"><input type="checkbox" ${remember ? 'checked' : ''} onchange="remember=this.checked;render()"> Remember my choice</label>
+      <span class="sp"></span>
+      <button class="btn" onclick="hide()">Cancel</button>
+      <button class="btn ${working && w.length ? 'danger' : 'primary'}" onclick="go('reopen')">${working && w.length ? 'Close anyway' : 'Close'}</button>
+    </div>
+    ${remember ? `<div style="margin-top:8px;font-size:11px;color:var(--muted)">Mainframe won't ask again unless a session is still working. Change it later in Settings.</div>` : ''}
+    <div class="row" style="margin-top:12px;font-size:11px;color:var(--muted)"><label class="check"><input type="checkbox" ${working ? 'checked' : ''} onchange="working=this.checked;render()"> mockup: sessions still working</label></div>
+  </div>`;
+}
+
+function card(s, outside) {
+  if (outside) return `<div class="card outside" style="--c:${s.c}">
+    <div class="head"><span class="nm">${s.n}</span><span class="pill">in another window</span><span class="sp"></span><span class="ago">${s.ago}</span></div>
+    <div class="where">${s.path}</div>
+    <div class="q"><b>You</b> ${s.q}</div><div class="a">${s.a}</div>
+    ${s.brought ? `<div class="remind">Opened in Mainframe. Close the old cmd window, so the two don't both add to this conversation.</div>` :
+      `<div class="acts"><button class="btn primary" onclick="bring('${s.n}')">Bring into Mainframe</button></div>`}
+  </div>`;
+  return `<div class="card" style="--c:${s.c}">
+    <div class="head"><span class="nm">${s.n}</span><span class="pill ${s.st}">${{ working: 'Working', waiting: 'Needs you', idle: 'Idle' }[s.st]}</span><span class="sp"></span><span class="ago">just now</span></div>
+    <div class="q"><b>You</b> ${s.q}</div><div class="a">${s.a}</div>
+    <div class="acts"><button class="btn">Open</button><button class="btn">History</button><button class="btn">Pop out</button></div>
+  </div>`;
+}
+function catchUp() {
+  const outs = OUT.filter(o => !o.brought || o.justBrought);
+  return `<div class="panel" onclick="event.stopPropagation()">
+    <div class="bar"><h1>Catch up</h1><span class="subt">${S.length} sessions · 1 needs you · ${OUT.filter(o => !o.brought).length} running outside Mainframe</span><span style="flex:1"></span><input class="filter" placeholder="Filter sessions and questions"></div>
+    <div class="cards">${[...S].sort((a, b) => (a.st === 'waiting' ? -1 : 0) - (b.st === 'waiting' ? -1 : 0)).map(s => card(s)).join('')}</div>
+    ${outs.length ? `<div class="group">Running outside Mainframe</div><div class="cards">${outs.map(o => card(o, true)).join('')}</div>` : ''}
+  </div>`;
+}
+function bring(n) {
+  const o = OUT.find(o => o.n === n); o.brought = true; o.justBrought = true;
+  S.push({ n: o.n, c: o.c, st: 'idle', q: o.q, a: o.a });
+  render();
+}
+
+const CONVS = [
+  { first: 'set up the websocket hub', last: 'proceed with plan 7', ago: 'now', n: 214, tag: 'open' },
+  { first: 'the login bug on the settings page', last: 'ship it', ago: '2h ago', n: 18, tag: 'outside' },
+  { first: 'research komorebi for layouts', last: 'yes proceed with plan 5', ago: 'yesterday', n: 41 },
+  { first: 'why is the tile flickering on resize', last: 'that works for now', ago: '2 days ago', n: 9 },
+  { first: 'write the Catch up design', last: 'looks good proceed', ago: '3 days ago', n: 27 },
+  { first: 'fix the WebGL context cap', last: 'thanks', ago: 'last week', n: 6 },
+];
+let pickSel = -1, pickQ = '';
+function picker() {
+  const hl = t => pickQ ? t.replace(new RegExp(`(${pickQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig'), '<mark>$1</mark>') : t;
+  const list = CONVS.map((c, i) => ({ c, i })).filter(({ c }) => !pickQ || (c.first + ' ' + c.last).toLowerCase().includes(pickQ.toLowerCase()));
+  const tag = c => c.tag === 'open' ? '<span class="tag open">OPEN</span>' : c.tag === 'outside' ? '<span class="tag outside">RUNNING OUTSIDE</span>' : '';
+  const action = pickSel < 0 ? 'Start' : CONVS[pickSel].tag === 'open' ? 'Go to its tile' : CONVS[pickSel].tag === 'outside' ? 'Bring into Mainframe' : 'Resume';
+  return `<div class="dialog picker" onclick="event.stopPropagation()">
+    <div class="ph"><h2>New session</h2>
+      <div class="path"><input value="D:\\Git\\Mainframe" readonly><button class="btn">Browse…</button></div></div>
+    <div class="convs">
+      <div class="conv newc" ${pickSel < 0 ? 'data-sel' : ''} onclick="pickSel=-1;render()"><span class="first">+ New conversation</span><span></span></div>
+      <div class="row" style="padding:8px 10px 4px"><span class="group" style="margin:0">Earlier conversations in this folder</span><span class="sp"></span>
+        <input class="filter" style="width:220px;padding:5px 9px;font-size:12px" placeholder="Search questions" value="${pickQ}" oninput="pickQ=this.value;render();const f=document.querySelector('.picker .filter');f.focus();f.setSelectionRange(9e9,9e9)"></div>
+      ${list.map(({ c, i }) => `<div class="conv" ${pickSel === i ? 'data-sel' : ''} onclick="pickSel=${i};render()">
+        <span class="first">${hl(c.first)}${tag(c)}</span><span class="meta">${c.ago}</span>
+        <span class="last">Last: ${hl(c.last)}</span><span class="meta">${c.n} questions</span></div>`).join('') || '<div style="padding:10px;color:var(--muted)">No conversation matches.</div>'}
+      <span class="more">Show more</span>
+    </div>
+    <div class="pf">${pickSel >= 0 && CONVS[pickSel].tag === 'outside' ? `<span style="color:var(--warn);font-size:12px">Close the old window after it opens here.</span>` : ''}<span class="sp"></span>
+      <button class="btn" onclick="hide()">Cancel</button><button class="btn primary" onclick="hide()">${action}</button></div>
+  </div>`;
+}
+
+const NOTES = {
+  close: 'Closing the window. (Once the tray arrives in a later plan, closing the window hides to the tray and this dialog moves to Quit.) Toggle the mockup checkbox to see it without working sessions.',
+  reopen: 'Reopening: the same layout comes back. Open tiles resume their conversations; minimized ones stay minimized and resume in the background. A session whose folder is gone gets a tile saying so.',
+  outside: 'Catch up lists Claude sessions running in cmd or PowerShell at the bottom. Try Bring into Mainframe.',
+  picker: 'New session: pick a folder, then start fresh or pick up an earlier conversation. Try typing "bug" in Search questions.',
+};
+function hide() { $('back').removeAttribute('data-open'); delete $('back').dataset.scene; $('back').innerHTML = ''; }
+function show(html) {
+  const was = $('back').hasAttribute('data-open') && $('back').dataset.scene === scene;
+  $('back').innerHTML = html; $('back').setAttribute('data-open', ''); $('back').dataset.scene = scene;
+  if (was) $('back').querySelectorAll('.dialog, .card').forEach(d => d.style.animation = 'none');
+}
+function go(s) { scene = s; OUT.forEach(o => o.justBrought = false); render(); }
+function render() {
+  document.querySelectorAll('#scenes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === scene));
+  $('note').textContent = NOTES[scene];
+  $('app').innerHTML = tiles(scene === 'reopen' ? 'resuming' : 'live');
+  $('toast').innerHTML = scene === 'reopen' ? `<div class="toast">Picked up 3 of 4 sessions from last time. <a onclick="this.parentNode.remove()">OK</a></div>` : '';
+  if (scene === 'close') show(closeDialog());
+  else if (scene === 'outside') show(catchUp());
+  else if (scene === 'picker') show(picker());
+  else hide();
+  if (scene === 'reopen') setTimeout(() => { if (scene === 'reopen') $('app').innerHTML = tiles('resumed'); }, 1600);
+}
+$('scenes').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.s); };
+$('back').onclick = () => { if (scene !== 'close') hide(); };
+$('catchBtn').onclick = () => go('outside');
+$('newBtn').onclick = () => go('picker');
+render();
+</script>
+</body>
+</html>

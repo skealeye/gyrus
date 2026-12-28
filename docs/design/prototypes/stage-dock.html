@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mainframe — field + sideline prototype (throwaway)</title>
+<style>
+  :root { --page:#0b0c0f; --well:#121419; --card:#171a20; --border:#272b33; --text:#c9ced8; --muted:#7c8494; --bright:#f1f3f7; --ok:#3fb950; --warn:#e3b341; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: #05060a; color: var(--text); font: 13px/1.4 "Segoe UI", system-ui, sans-serif; }
+  .desk { position: fixed; inset: 0; padding: 48px 12px 12px; background: radial-gradient(circle at 70% 30%, #1a2030, #05060a 70%); }
+  .deskbar { position: fixed; top: 0; left: 0; right: 0; height: 40px; display: flex; gap: 6px; align-items: center; padding: 0 12px; background: #0008; border-bottom: 1px solid #fff1; z-index: 5; flex-wrap: wrap; }
+  .deskbar b { color: var(--bright); margin-right: 6px; }
+  .deskbar button, .deskbar label { font: inherit; font-size: 12px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+  .deskbar button[aria-pressed="true"] { border-color: var(--ok); color: var(--bright); }
+  .deskbar .sp { flex: 1; }
+  .deskbar .hint { color: var(--muted); font-size: 12px; }
+  /* The Mainframe window, resizable from its corner to mimic docking it to part of the screen. */
+  .win { position: absolute; top: 48px; left: 12px; width: 1200px; height: 760px; min-width: 320px; min-height: 300px; resize: both; overflow: hidden;
+    display: flex; flex-direction: column; background: var(--page); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 20px 60px #000a; }
+  .top { flex: none; height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--well); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .top .name { color: var(--bright); font-weight: 700; }
+  .top .meta { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+  .top .sp { flex: 1; }
+  .pill-wait { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid #e3b34166; color: var(--warn); background: #e3b3411a; cursor: pointer; }
+  .body { flex: 1; min-height: 0; display: flex; gap: 8px; padding: 8px; }
+  .win[data-dock="top"] .body { flex-direction: column; }
+  /* Dock: minis. Left column in roomy windows, a row across the top in a narrow strip. */
+  .dock { flex: none; display: flex; gap: 6px; overflow: auto; scrollbar-width: thin; }
+  .win[data-dock="left"] .dock { flex-direction: column; width: 170px; }
+  .win[data-dock="top"] .dock { flex-direction: row; height: 34px; }
+  /* Collapsing slides the sideline out of its edge and the field takes the room; the negative margin cancels the gap. */
+  .dock { transition: width .28s cubic-bezier(.3,.8,.3,1), height .28s cubic-bezier(.3,.8,.3,1), margin .28s cubic-bezier(.3,.8,.3,1), opacity .2s, transform .28s cubic-bezier(.3,.8,.3,1); }
+  .win[data-sideline="closed"][data-dock="left"] .dock { width: 0; margin-right: -8px; opacity: 0; transform: translateX(-40px); overflow: hidden; pointer-events: none; }
+  .win[data-sideline="closed"][data-dock="top"] .dock { height: 0; margin-bottom: -8px; opacity: 0; transform: translateY(-20px); overflow: hidden; pointer-events: none; }
+  .side-toggle { font: inherit; font-size: 12px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 2px 9px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+  .side-toggle:hover { border-color: var(--muted); }
+  .side-toggle .badge { min-width: 16px; padding: 0 5px; border-radius: 999px; background: var(--warn); color: #000; font-size: 11px; font-weight: 700; text-align: center; }
+  .mini { flex: none; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 0; border-radius: 7px; cursor: pointer; overflow: hidden;
+    background: var(--card); border: 1px solid var(--border); color: var(--text); white-space: nowrap; font: inherit; text-align: left; }
+  .win[data-dock="top"] .mini { max-width: 160px; }
+  .mini:hover { border-color: var(--muted); }
+  .mini .bar { align-self: stretch; width: 6px; flex: none; }
+  .mini .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--muted); }
+  .dot[data-s="working"] { background: #58a6ff; animation: breathe 1.4s ease-in-out infinite; }
+  .dot[data-s="waiting"] { background: var(--warn); }
+  .mini[data-s="waiting"] { border-color: #e3b34199; animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .35; } }
+  @keyframes nudge { 0%,100% { box-shadow: 0 0 0 0 #e3b34100; } 50% { box-shadow: 0 0 0 3px #e3b34155; } }
+  .mini .onstage { font-size: 10px; color: var(--muted); }
+  .dock-label { flex: none; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 2px 2px 0; }
+  .win[data-dock="top"] .dock-label { display: none; }
+  /* Stage: the sessions you work in. Slot count and arrangement come from the window's size and shape. */
+  .stage { flex: 1; min-width: 0; min-height: 0; display: grid; gap: 8px; }
+  .slot { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-radius: 9px; overflow: hidden; border: 2px solid var(--c); background: var(--card); }
+  .slot[data-focused] { box-shadow: 0 0 0 2px #fff3; }
+  .slot-head { flex: none; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; background: color-mix(in srgb, var(--c) 30%, var(--well)); color: var(--bright); white-space: nowrap; }
+  .slot-head .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .slot-head .st { font-size: 11px; color: #fffa; }
+  .slot-head .sp { flex: 1; }
+  .chip { font: inherit; font-size: 12px; color: var(--bright); background: #0006; border: 1px solid #fff2; border-radius: 5px; padding: 1px 7px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: #fff3; }
+  .term { flex: 1; min-height: 0; overflow: auto; padding: 8px 10px; font: 12px/1.45 "Cascadia Code", Consolas, monospace; color: #b8c0cc; background: #0c0d10; white-space: pre-wrap; }
+  .term .q { color: var(--bright); }
+  .term .ask { color: var(--warn); }
+  .prompt { flex: none; display: flex; gap: 6px; padding: 6px; background: #0c0d10; border-top: 1px solid var(--border); }
+  .prompt input { flex: 1; min-width: 0; font: 12px "Cascadia Code", Consolas, monospace; color: var(--bright); background: var(--well); border: 1px solid var(--border); border-radius: 5px; padding: 5px 8px; outline: none; }
+  .prompt input:focus { border-color: var(--c); }
+  .empty { display: grid; place-items: center; color: var(--muted); border: 1px dashed var(--border); border-radius: 9px; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--card); border: 1px solid var(--border); color: var(--bright); padding: 7px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 9; }
+  .toast[data-on] { opacity: 1; }
+  /* Drag and drop: grab a tile by its header or a session in the dock, drop it on a slot. */
+  .slot-head { cursor: grab; }
+  .mini[draggable="true"] { cursor: grab; }
+  .slot, .empty { position: relative; }
+  [data-drop]::after { content: attr(data-drop); position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; border-radius: 9px;
+    font-weight: 700; font-size: 15px; color: var(--bright); background: #58a6ff2e; outline: 2px dashed #58a6ff; outline-offset: -2px; pointer-events: none; }
+  .dock[data-drop-dock] { outline: 2px dashed #58a6ff; outline-offset: 2px; border-radius: 8px; }
+  [data-dragging] { opacity: .45; }
+  /* Layout gallery and editor (FancyZones-style). */
+  .modal-back { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: #0009; backdrop-filter: blur(4px); }
+  .modal { width: min(980px, 94vw); max-height: 90vh; overflow: auto; background: var(--well); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: 0 30px 80px #000c; }
+  .modal h2 { margin: 0 0 12px; font-size: 15px; color: var(--bright); display: flex; align-items: center; gap: 10px; }
+  .modal h2 .sp { flex: 1; }
+  .btn { font: inherit; font-size: 12px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 5px 11px; cursor: pointer; }
+  .btn:hover { border-color: var(--muted); }
+  .btn.go { background: #238636; border-color: #2ea043; color: #fff; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 10px; cursor: pointer; }
+  .card:hover { border-color: var(--muted); }
+  .card[data-active] { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok); }
+  .card-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; color: var(--bright); font-weight: 600; }
+  .card-head .sp { flex: 1; }
+  .card-head .ic { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 13px; padding: 2px 4px; border-radius: 4px; }
+  .card-head .ic:hover { color: var(--bright); background: #fff1; }
+  .card-sub { color: var(--muted); font-size: 11px; margin-top: 6px; }
+  .preview { height: 96px; display: grid; gap: 3px; }
+  .preview > div { background: #2b303a; border-radius: 3px; }
+  .ed-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; color: var(--muted); font-size: 12px; }
+  .ed-tools input[type=text] { font: inherit; color: var(--bright); background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; width: 180px; }
+  .stepper { display: inline-flex; align-items: center; gap: 4px; }
+  .stepper b { color: var(--bright); min-width: 14px; text-align: center; }
+  .canvas { position: relative; height: 420px; display: grid; border: 1px solid var(--border); border-radius: 8px; background: #0c0d10; user-select: none; touch-action: none; }
+  .cell { border: 1px dashed #ffffff14; }
+  .cell[data-sel] { background: #3fb95033; }
+  .zone { position: relative; z-index: 2; margin: 4px; border: 2px solid var(--ok); border-radius: 6px; background: #3fb9501a; display: grid; place-items: center; color: var(--bright); font-size: 22px; font-weight: 700; pointer-events: none; }
+  .zone button { pointer-events: auto; position: absolute; top: 4px; right: 4px; font-size: 11px; background: #0008; color: var(--bright); border: 1px solid #fff3; border-radius: 4px; cursor: pointer; }
+  .divider { position: absolute; z-index: 3; background: transparent; }
+  .divider:hover, .divider[data-drag] { background: #58a6ff88; }
+  .divider.v { top: 0; bottom: 0; width: 8px; margin-left: -4px; cursor: col-resize; }
+  .divider.h { left: 0; right: 0; height: 8px; margin-top: -4px; cursor: row-resize; }
+  .ed-foot { display: flex; gap: 8px; margin-top: 12px; align-items: center; color: var(--muted); font-size: 12px; }
+  .ed-foot .sp { flex: 1; }
+  /* Moves and swaps: each session flies to its new spot with a slight overshoot; the content crossfades on the way. */
+  ::view-transition-group(*) { animation-duration: 380ms; animation-timing-function: cubic-bezier(.34, 1.25, .5, 1); }
+  ::view-transition-image-pair(*) { border-radius: 9px; overflow: hidden; box-shadow: 0 12px 30px #0008; }
+  ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 300ms; }
+  /* Swap: a card shuffle. The tile you moved lifts and tilts over the top; the one it trades with dips and dims under it. */
+  @keyframes vt-lift { 0% { transform: none; } 45% { transform: scale(1.07) rotate(-1.6deg); box-shadow: 0 26px 60px #000c; } 100% { transform: none; } }
+  @keyframes vt-dip { 0% { transform: none; filter: none; } 45% { transform: scale(.88); filter: brightness(.6) saturate(.7); } 100% { transform: none; filter: none; } }
+  /* Landing: a short glow in the project's color. */
+  @keyframes landed { 0% { box-shadow: 0 0 0 0 var(--c); } 40% { box-shadow: 0 0 0 4px var(--c), 0 0 22px var(--c); } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .slot[data-landed] { animation: landed 520ms ease-out; }
+  .mini[data-landed] { animation: landed 520ms ease-out; }
+</style>
+</head>
+<body>
+<div class="deskbar">
+  <b>Field + sideline prototype</b>
+  <span class="hint">Dock the window:</span>
+  <button data-preset="strip">Edge strip</button>
+  <button data-preset="half">Half screen</button>
+  <button data-preset="full">Full screen</button>
+  <span class="hint">or drag its corner ↘</span>
+  <span class="sp"></span>
+  <label>Sessions <input id="count" type="range" min="2" max="20" value="10" style="vertical-align:middle;width:90px"> <span id="countv">10</span></label>
+  <button id="layoutBtn" title="Pick or edit a layout (Ctrl+L)">Layout: Auto ▾</button>
+  <button id="mode" aria-pressed="true" title="Auto: promoting a session sends the oldest unpinned one to the sideline. Manual: the field keeps what you put there.">Swap out: auto</button>
+</div>
+<div class="desk">
+  <div class="win" id="win">
+    <div class="top">
+      <button class="side-toggle" id="sideToggle" title="Show or hide the sideline (Ctrl+B)"><span id="sideIcon">◧</span><span id="sideLabel">Sideline</span><span class="badge" id="sideBadge" hidden></span></button>
+      <span class="name">Mainframe</span>
+      <span class="meta" id="meta"></span>
+      <span class="sp"></span>
+      <span class="pill-wait" id="waitpill" hidden></span>
+    </div>
+    <div class="body">
+      <div class="dock" id="dock"></div>
+      <div class="stage" id="stage"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const win = document.getElementById("win");
+const COLORS = ["#e5534b","#d29922","#57ab5a","#539bf5","#b083f0","#e275ad","#39c5cf","#f69d50","#8ddb8c","#96d0ff","#dcbdfb","#ff938a","#c6e6ff","#eac55f","#6cb6ff","#f0883e","#56d364","#ffa198","#a5d6ff","#d2a8ff"];
+const NAMES = ["Mainframe","OldApp","CrossLister","pixel3d","PokemonInvestments","RubyPaige","ClaudeSkills","strip-club-gdd","api-gateway","dotfiles","blog","infra","mobile-app","data-pipeline","docs-site","auth-service","game-jam","scraper","dashboard","sandbox"];
+const ASKS = ["Should I run the migration now?", "Allow edit to src/app.ts?", "Which option: A or B?", "Tests pass. Commit?", "Want me to open a PR?"];
+// Layouts: "dynamic" ones work the slots out from the window; grid ones are fixed zones on a fr grid.
+// Zone = { c, r, cs, rs } (column, row, spans), FancyZones' grid model.
+const Z = (c, r, cs = 1, rs = 1) => ({ c, r, cs, rs });
+const BUILTIN = [
+  { id: "auto", name: "Auto", dynamic: "auto", sub: "Fits the window" },
+  { id: "cols", name: "Side by side", dynamic: "cols", sub: "One row, as many as fit" },
+  { id: "rows", name: "Stacked", dynamic: "rows", sub: "One column, as many as fit" },
+  { id: "quad", name: "Quad", cols: [1, 1], rows: [1, 1], zones: [Z(0, 0), Z(1, 0), Z(0, 1), Z(1, 1)] },
+  { id: "main2", name: "Main + 2", cols: [3, 2], rows: [1, 1], zones: [Z(0, 0, 1, 2), Z(1, 0), Z(1, 1)] },
+  { id: "quadside", name: "Quad + bar + side", cols: [1, 1, 1], rows: [2, 2, 1.3], zones: [Z(0, 0), Z(1, 0), Z(2, 0, 1, 3), Z(0, 1), Z(1, 1), Z(0, 2, 2, 1)] },
+  { id: "priority", name: "Priority grid", cols: [1, 2, 1], rows: [1], zones: [Z(0, 0), Z(1, 0), Z(2, 0)] },
+];
+let custom = JSON.parse(localStorage.getItem("mf-proto-layouts") || "[]");
+let layoutId = localStorage.getItem("mf-proto-layout") || "auto";
+const allLayouts = () => [...BUILTIN, ...custom];
+const layoutOf = (id) => allLayouts().find(l => l.id === id) || BUILTIN[0];
+const saveCustom = () => localStorage.setItem("mf-proto-layouts", JSON.stringify(custom));
+let sidelineOpen = localStorage.getItem("mf-proto-sideline") !== "closed";
+let sessions = [], stage = [], focused = null, pinned = new Set(), lastUsed = {}, auto = true, tick = 0;
+
+function make(n) {
+  const old = Object.fromEntries(sessions.map(s => [s.id, s]));
+  sessions = Array.from({ length: n }, (_, i) => old[i] || { id: i, name: NAMES[i], color: COLORS[i], status: i % 3 === 0 ? "working" : "idle",
+    log: [`<span class="q">❯ continue where we left off</span>`, `● Reading the plan and the last commit…`] });
+  stage = stage.map(id => id != null && id < n ? id : null);
+  if (!filled().length) stage[0] = 0;
+  if (focused === null || focused >= n) focused = filled()[0] ?? null;
+}
+
+// The window's own size and shape decide how many sessions get a full slot and where the dock goes.
+function shape() {
+  const w = win.clientWidth, h = win.clientHeight;
+  const dock = w < 640 ? "top" : "left";
+  const open = sidelineOpen;
+  const sw = dock === "left" && open ? w - 186 : w - 16, sh = dock === "top" && open ? h - 92 : h - 54;
+  const L = layoutOf(layoutId);
+  if (!L.dynamic) return { dock, cols: L.cols, rows: L.rows, zones: L.zones, slots: L.zones.length };
+  const orient = L.dynamic;
+  let cols = Math.max(1, Math.min(3, Math.floor(sw / 460))), rows = Math.max(1, Math.min(2, Math.floor(sh / 330)));
+  if (orient === "rows") { cols = 1; rows = Math.max(1, Math.min(4, Math.floor(sh / 200))); }       // stacked: thinner slots, more of them
+  else if (orient === "cols") { rows = 1; cols = Math.max(1, Math.min(4, Math.floor(sw / 340))); }  // side by side: one row of columns
+  else if (sh > sw * 1.3) { rows = Math.min(2, Math.max(1, Math.floor(sh / 330))); cols = 1; }     // auto, tall strip: stack
+  const zones = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) zones.push(Z(c, r));
+  return { dock, cols: Array(cols).fill(1), rows: Array(rows).fill(1), zones, slots: zones.length };
+}
+
+function render() {
+  const sh = shape();
+  win.dataset.dock = sh.dock;
+  // Fewer slots than before: sessions past the end move into free slots, the rest go back to the dock.
+  const extra = stage.slice(sh.slots).filter(x => x != null);
+  stage = stage.slice(0, sh.slots);
+  for (const id of extra) { const f = freeIdx(sh.slots); if (f >= 0) stage[f] = id; }
+  const st = document.getElementById("stage");
+  st.style.gridTemplateColumns = sh.cols.map(f => `minmax(0,${f}fr)`).join(" ");
+  st.style.gridTemplateRows = sh.rows.map(f => `minmax(0,${f}fr)`).join(" ");
+  st.innerHTML = "";
+  sh.zones.forEach((z, i) => {
+    const s = sessions[stage[i]];
+    let e;
+    if (!s) { e = document.createElement("div"); e.className = "empty"; e.textContent = "Empty slot — drag a session here from the sideline"; }
+    else e = slotEl(s);
+    dropTarget(e, i);
+    e.style.gridArea = `${z.r + 1} / ${z.c + 1} / span ${z.rs} / span ${z.cs}`;
+    st.append(e);
+  });
+  document.getElementById("layoutBtn").textContent = `Layout: ${layoutOf(layoutId).name} ▾`;
+  const dock = document.getElementById("dock");
+  dock.innerHTML = `<div class="dock-label">Sideline</div>`;
+  // Waiting first, then the rest in their usual order: the one that needs you is always at the top.
+  const order = [...sessions].sort((a, b) => (b.status === "waiting") - (a.status === "waiting") || a.id - b.id);
+  // The sideline holds only sessions that aren't on the field.
+  const benched = order.filter(s => !stage.includes(s.id));
+  if (!benched.length) dock.insertAdjacentHTML("beforeend", `<div class="dock-label" style="text-transform:none">Everyone is on the field</div>`);
+  for (const s of benched) {
+    const b = document.createElement("button");
+    b.className = "mini"; b.dataset.s = s.status; b.style.viewTransitionName = `s-${s.id}`; b.dataset.sid = s.id; // same name on the field: the tile flies between them
+    b.title = `${s.name} — ${label(s.status)}`;
+    b.innerHTML = `<span class="bar" style="background:${s.color}"></span><span class="dot" data-s="${s.status}"></span><span class="nm">${s.name}</span>`;
+    b.onclick = () => promote(s.id);
+    dragSource(b, s.id);
+    dock.append(b);
+  }
+  const waiting = sessions.filter(s => s.status === "waiting").length;
+  // Closed sideline: the toggle carries how many sideline sessions are waiting on you.
+  win.dataset.sideline = sidelineOpen ? "open" : "closed";
+  const benchWaiting = sessions.filter(s => s.status === "waiting" && !stage.includes(s.id)).length;
+  const badge = document.getElementById("sideBadge");
+  badge.hidden = sidelineOpen || !benchWaiting; badge.textContent = benchWaiting;
+  document.getElementById("sideIcon").textContent = sidelineOpen ? "◧" : "▢";
+  const pill = document.getElementById("waitpill");
+  pill.hidden = !waiting; pill.textContent = `${waiting} waiting · Ctrl+J`;
+  document.getElementById("meta").textContent = `${win.clientWidth}×${win.clientHeight} → ${sh.slots} slot${sh.slots > 1 ? "s" : ""} (${layoutOf(layoutId).name}), sideline ${sh.dock}`;
+}
+
+function slotEl(s) {
+  const el = document.createElement("section");
+  el.className = "slot"; el.style.setProperty("--c", s.color); el.style.viewTransitionName = `s-${s.id}`; el.dataset.sid = s.id;
+  if (focused === s.id) el.dataset.focused = "";
+  el.innerHTML = `<div class="slot-head"><span class="dot" data-s="${s.status}"></span><span class="nm">${s.name}</span><span class="st">${label(s.status)}</span><span class="sp"></span>
+    <button class="chip" data-a="pin" aria-pressed="${pinned.has(s.id)}" title="Pin: stays on the field">📌</button>
+    <button class="chip" data-a="min" title="To the sideline">▾</button></div>
+    <div class="term">${s.log.join("\n")}</div>
+    <div class="prompt"><input placeholder="${s.status === "waiting" ? "Claude is waiting on you — type a reply, Enter" : "Type to Claude, Enter"}"></div>`;
+  el.querySelector('[data-a="pin"]').onclick = () => { pinned.has(s.id) ? pinned.delete(s.id) : pinned.add(s.id); render(); };
+  el.querySelector('[data-a="min"]').onclick = () => go(() => toDock(s.id));
+  dragSource(el.querySelector(".slot-head"), s.id, el);
+  const input = el.querySelector("input");
+  input.onfocus = () => { if (focused !== s.id) { focused = s.id; lastUsed[s.id] = ++tick; el.dataset.focused = ""; } };
+  input.onkeydown = (e) => {
+    if (e.key !== "Enter" || !input.value.trim()) return;
+    s.log.push(`<span class="q">❯ ${input.value.replace(/</g, "&lt;")}</span>`, "● On it…"); s.status = "working"; input.value = "";
+    setTimeout(() => { s.log.push("● Done. Anything else?"); s.status = "idle"; render(); }, 2500 + Math.random() * 3000);
+    render(); focusSlot(s.id);
+  };
+  const t = el.querySelector(".term"); requestAnimationFrame(() => t.scrollTop = t.scrollHeight);
+  return el;
+}
+
+const label = (st) => ({ working: "Working", waiting: "Needs you", idle: "Idle" })[st];
+// Who leaves the stage when a promotion needs a slot: the least recently used, never a pinned one or the focused one.
+function evictIndex() {
+  const on = stage.map((id, i) => ({ id, i })).filter(c => c.id != null);
+  const cands = on.filter(c => !pinned.has(c.id) && c.id !== focused);
+  const pool = cands.length ? cands : on.filter(c => !pinned.has(c.id));
+  if (!pool.length) return -1;
+  return pool.sort((a, b) => (lastUsed[a.id] || 0) - (lastUsed[b.id] || 0))[0].i;
+}
+function filled() { return stage.filter(x => x != null); }
+function freeIdx(slots) { for (let i = 0; i < slots; i++) if (stage[i] == null) return i; return -1; }
+function toDock(id) {
+  const i = stage.indexOf(id); if (i >= 0) stage[i] = null;
+  pinned.delete(id);
+  if (focused === id) focused = filled()[0] ?? null;
+}
+function promote(id) {
+  if (stage.includes(id)) { go(() => { focused = id; }); focusSlot(id); return; }
+  const slots = shape().slots;
+  let at = freeIdx(slots);
+  if (at < 0) {
+    if (!auto) { toast("The field is full: send one to the sideline with ▾, drag onto a slot, or switch to auto"); return; }
+    at = evictIndex();
+    if (at < 0) { toast("Every slot is pinned: unpin one first"); return; }
+  }
+  go(() => { stage[at] = id; focused = id; lastUsed[id] = ++tick; });
+  focusSlot(id);
+}
+// Drop session `id` into slot `j`: from another slot the two swap; from the dock it replaces whoever is there
+// (they go back to the dock; dropping is explicit, so it works on pinned slots and in manual mode too).
+function place(id, j) {
+  const from = stage.indexOf(id);
+  if (from === j) return;
+  const there = stage[j] ?? null;
+  shuffle(() => {
+    if (from >= 0) stage[from] = there;
+    else if (there != null) pinned.delete(there);
+    stage[j] = id; focused = id; lastUsed[id] = ++tick;
+  }, id, there);
+  focusSlot(id);
+}
+let dragging = null;
+function dragSource(handle, id, ghostEl) {
+  handle.draggable = true;
+  handle.ondragstart = (e) => {
+    dragging = id; e.dataTransfer.setData("text/plain", String(id)); e.dataTransfer.effectAllowed = "move";
+    if (ghostEl) e.dataTransfer.setDragImage(ghostEl, 40, 16);
+    requestAnimationFrame(() => (ghostEl || handle).dataset.dragging = "");
+  };
+  handle.ondragend = () => { dragging = null; clearDrop(); render(); };
+}
+function clearDrop() {
+  document.querySelectorAll("[data-drop]").forEach(n => delete n.dataset.drop);
+  delete document.getElementById("dock").dataset.dropDock;
+}
+function dropTarget(e, j) {
+  e.ondragover = (ev) => {
+    if (dragging === null) return;
+    ev.preventDefault(); ev.dataTransfer.dropEffect = "move";
+    if (e.dataset.drop) return;
+    clearDrop();
+    const from = stage.indexOf(dragging), there = stage[j];
+    e.dataset.drop = from === j ? "" : there == null ? "Place here" : `Swap with ${sessions[there].name}`;
+  };
+  e.ondragleave = (ev) => { if (!e.contains(ev.relatedTarget)) delete e.dataset.drop; };
+  e.ondrop = (ev) => { ev.preventDefault(); const id = dragging; dragging = null; clearDrop(); if (id !== null) place(id, j); };
+}
+// Dropping a stage tile on the dock sends it back there.
+{
+  const dock = document.getElementById("dock");
+  dock.ondragover = (ev) => { if (dragging !== null && stage.includes(dragging)) { ev.preventDefault(); clearDrop(); dock.dataset.dropDock = ""; } };
+  dock.ondragleave = (ev) => { if (!dock.contains(ev.relatedTarget)) delete dock.dataset.dropDock; };
+  dock.ondrop = (ev) => { ev.preventDefault(); const id = dragging; dragging = null; clearDrop(); if (id !== null) go(() => toDock(id)); };
+}
+function focusSlot(id) { requestAnimationFrame(() => setTimeout(() => document.querySelector(`.slot[data-sid="${id}"] input`)?.focus(), 400)); }
+function go(fn) {
+  if (!document.startViewTransition) { fn(); render(); return null; }
+  return document.startViewTransition(() => { fn(); render(); });
+}
+// Run a move with the card-shuffle look: `over` lifts across the top, `under` dips beneath; both glow on landing.
+function shuffle(fn, over, under) {
+  const css = document.createElement("style");
+  css.textContent = `::view-transition-group(s-${over}) { z-index: 3; } ::view-transition-image-pair(s-${over}) { animation: vt-lift 380ms cubic-bezier(.3,.7,.3,1); }`
+    + (under != null ? ` ::view-transition-group(s-${under}) { z-index: 1; } ::view-transition-image-pair(s-${under}) { animation: vt-dip 380ms cubic-bezier(.3,.7,.3,1); }` : "");
+  document.head.append(css);
+  const t = go(fn);
+  const land = () => {
+    css.remove();
+    for (const id of [over, under]) {
+      const n = id != null && document.querySelector(`[data-sid="${id}"]`);
+      if (n) { n.style.setProperty("--c", sessions[id].color); n.dataset.landed = ""; setTimeout(() => delete n.dataset.landed, 600); }
+    }
+  };
+  t ? t.finished.finally(land) : land();
+}
+function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.dataset.on = ""; clearTimeout(toast.h); toast.h = setTimeout(() => delete t.dataset.on, 2200); }
+
+// Fake activity: working sessions finish and sometimes ask you something.
+setInterval(() => {
+  const busy = sessions.filter(s => s.status === "working");
+  const s = busy[Math.floor(Math.random() * busy.length)];
+  if (s) { if (Math.random() < .6) { s.status = "waiting"; s.log.push(`<span class="ask">? ${ASKS[Math.floor(Math.random() * ASKS.length)]}</span>`); } else { s.status = "idle"; s.log.push("● Finished."); } }
+  const idle = sessions.filter(x => x.status === "idle" && !stage.includes(x.id));
+  if (dragging !== null) return;
+  const w = idle[Math.floor(Math.random() * idle.length)];
+  if (w && Math.random() < .5) { w.status = "working"; w.log.push("● Picking up the next task…"); }
+  render();
+}, 3500);
+
+addEventListener("keydown", (e) => {
+  if (e.ctrlKey && e.key.toLowerCase() === "j") {
+    e.preventDefault();
+    const next = sessions.find(s => s.status === "waiting" && s.id !== focused);
+    next ? promote(next.id) : toast("Nobody is waiting on you");
+  }
+});
+document.getElementById("waitpill").onclick = () => { const n = sessions.find(s => s.status === "waiting"); n && promote(n.id); };
+document.getElementById("mode").onclick = (e) => { auto = !auto; e.target.setAttribute("aria-pressed", auto); e.target.textContent = `Swap out: ${auto ? "auto" : "manual"}`; };
+const count = document.getElementById("count");
+count.oninput = () => { document.getElementById("countv").textContent = count.value; make(+count.value); render(); };
+const PRESETS = { strip: () => [520, innerHeight - 60], half: () => [Math.round(innerWidth / 2) - 18, innerHeight - 60], full: () => [innerWidth - 24, innerHeight - 60] };
+document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => { const [w, h] = PRESETS[b.dataset.preset](); win.style.width = w + "px"; win.style.height = h + "px"; });
+let last = "";
+new ResizeObserver(() => { const k = JSON.stringify(shape()); if (k !== last) { last = k; render(); } else document.getElementById("meta").textContent = document.getElementById("meta").textContent.replace(/^\d+×\d+/, `${win.clientWidth}×${win.clientHeight}`); }).observe(win);
+// ---------- Layout gallery ----------
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function previewOf(L) {
+  const p = el("div", "preview");
+  if (L.dynamic) {
+    const n = L.dynamic === "auto" ? [2, 2] : L.dynamic === "cols" ? [3, 1] : [1, 3];
+    p.style.gridTemplateColumns = `repeat(${n[0]},1fr)`; p.style.gridTemplateRows = `repeat(${n[1]},1fr)`;
+    for (let i = 0; i < n[0] * n[1]; i++) p.append(el("div"));
+    if (L.dynamic === "auto") p.style.opacity = .55;
+    return p;
+  }
+  p.style.gridTemplateColumns = L.cols.map(f => `${f}fr`).join(" ");
+  p.style.gridTemplateRows = L.rows.map(f => `${f}fr`).join(" ");
+  for (const z of L.zones) { const d = el("div"); d.style.gridArea = `${z.r + 1} / ${z.c + 1} / span ${z.rs} / span ${z.cs}`; p.append(d); }
+  return p;
+}
+function openGallery() {
+  closeModal();
+  const back = el("div", "modal-back"); back.onclick = (e) => { if (e.target === back) closeModal(); };
+  const m = el("div", "modal");
+  const h = el("h2", "", `Layouts <span class="sp"></span>`);
+  const nb = el("button", "btn go", "+ New layout"); nb.onclick = () => openEditor(null); h.append(nb);
+  const cards = el("div", "cards");
+  allLayouts().forEach((L, i) => {
+    const c = el("div", "card"); if (L.id === layoutId) c.dataset.active = "";
+    const head = el("div", "card-head", `<span>${L.name}</span><span class="sp"></span>`);
+    if (!L.dynamic) {
+      const ed = el("button", "ic", "✎"); ed.title = L.id.startsWith("c-") ? "Edit" : "Edit a copy";
+      ed.onclick = (e) => { e.stopPropagation(); openEditor(L); }; head.append(ed);
+    }
+    if (L.id.startsWith("c-")) {
+      const del = el("button", "ic", "🗑"); del.title = "Delete";
+      del.onclick = (e) => { e.stopPropagation(); custom = custom.filter(x => x.id !== L.id); saveCustom(); if (layoutId === L.id) useLayout("auto"); openGallery(); };
+      head.append(del);
+    }
+    c.append(head, previewOf(L), el("div", "card-sub", (L.sub || `${L.zones.length} slots`) + (i < 9 ? ` · Ctrl+${i + 1}` : "")));
+    c.onclick = () => { useLayout(L.id); closeModal(); };
+    cards.append(c);
+  });
+  m.append(h, cards); back.append(m); document.body.append(back);
+}
+function closeModal() { document.querySelector(".modal-back")?.remove(); }
+function useLayout(id) { go(() => { layoutId = id; localStorage.setItem("mf-proto-layout", id); }); toast(`Layout: ${layoutOf(id).name}`); }
+
+// ---------- Layout editor: drag across cells to make a slot, drag the lines to resize ----------
+function openEditor(src) {
+  closeModal();
+  const own = !!src && src.id.startsWith("c-");
+  const L = src ? JSON.parse(JSON.stringify(src)) : { cols: [1, 1, 1], rows: [1, 1], zones: [] };
+  L.id = own ? src.id : "c-" + Date.now();
+  L.name = own ? src.name : src ? src.name + " (copy)" : "My layout";
+  delete L.sub;
+  const back = el("div", "modal-back"); back.onclick = (e) => { if (e.target === back) closeModal(); };
+  const m = el("div", "modal");
+  m.append(el("h2", "", "Edit layout"));
+  const tools = el("div", "ed-tools");
+  const name = el("input"); name.type = "text"; name.value = L.name; name.oninput = () => { L.name = name.value; };
+  tools.append("Name", name);
+  const stepper = (label, key) => {
+    const w = el("span", "stepper", `${label} `);
+    const minus = el("button", "btn", "−"), plus = el("button", "btn", "+"), v = el("b");
+    const upd = () => { v.textContent = L[key].length; };
+    minus.onclick = () => { if (L[key].length > 1) { L[key].pop(); clip(); draw(); upd(); } };
+    plus.onclick = () => { if (L[key].length < 6) { L[key].push(1); draw(); upd(); } };
+    upd(); w.append(minus, v, plus); return w;
+  };
+  tools.append(stepper("Columns", "cols"), stepper("Rows", "rows"));
+  const fill = el("button", "btn", "Fill every cell");
+  fill.onclick = () => { L.zones = []; L.rows.forEach((_, r) => L.cols.forEach((_, c) => L.zones.push(Z(c, r)))); draw(); };
+  const clear = el("button", "btn", "Clear"); clear.onclick = () => { L.zones = []; draw(); };
+  const even = el("button", "btn", "Even sizes"); even.onclick = () => { L.cols = L.cols.map(() => 1); L.rows = L.rows.map(() => 1); draw(); };
+  tools.append(fill, clear, even);
+  const canvas = el("div", "canvas");
+  const foot = el("div", "ed-foot", `<span>Drag across cells to make a slot (it replaces any slot it overlaps). Drag a line to resize. Numbers are the order sessions fill the slots.</span><span class="sp"></span>`);
+  const cancel = el("button", "btn", "Cancel"); cancel.onclick = openGallery;
+  const save = el("button", "btn go", "Save and use");
+  save.onclick = () => {
+    if (!L.zones.length) { toast("Make at least one slot"); return; }
+    L.zones.sort((a, b) => a.r - b.r || a.c - b.c);
+    custom = custom.filter(x => x.id !== L.id).concat([L]); saveCustom(); closeModal(); useLayout(L.id);
+  };
+  foot.append(cancel, save);
+  m.append(tools, canvas, foot); back.append(m); document.body.append(back);
+
+  function clip() {
+    L.zones = L.zones.filter(z => z.c < L.cols.length && z.r < L.rows.length)
+      .map(z => ({ ...z, cs: Math.min(z.cs, L.cols.length - z.c), rs: Math.min(z.rs, L.rows.length - z.r) }));
+  }
+  let sel = null;
+  const inSel = (c, r) => sel && c >= Math.min(sel.c0, sel.c1) && c <= Math.max(sel.c0, sel.c1) && r >= Math.min(sel.r0, sel.r1) && r <= Math.max(sel.r0, sel.r1);
+  function draw() {
+    canvas.innerHTML = "";
+    canvas.style.gridTemplateColumns = L.cols.map(f => `${f}fr`).join(" ");
+    canvas.style.gridTemplateRows = L.rows.map(f => `${f}fr`).join(" ");
+    L.rows.forEach((_, r) => L.cols.forEach((_, c) => {
+      const cell = el("div", "cell"); cell.style.gridArea = `${r + 1} / ${c + 1}`; cell.dataset.c = c; cell.dataset.r = r;
+      if (inSel(c, r)) cell.dataset.sel = "";
+      canvas.append(cell);
+    }));
+    const order = [...L.zones].sort((a, b) => a.r - b.r || a.c - b.c);
+    L.zones.forEach((z) => {
+      const d = el("div", "zone", String(order.indexOf(z) + 1));
+      d.style.gridArea = `${z.r + 1} / ${z.c + 1} / span ${z.rs} / span ${z.cs}`;
+      const x = el("button", "", "✕"); x.title = "Remove slot";
+      x.onpointerdown = (e) => e.stopPropagation();
+      x.onclick = () => { L.zones = L.zones.filter(q => q !== z); draw(); };
+      d.append(x); canvas.append(d);
+    });
+    // Resize handles on the lines between tracks.
+    const dividers = (key, cls) => {
+      const tot = L[key].reduce((a, b) => a + b, 0); let acc = 0;
+      L[key].slice(0, -1).forEach((f, i) => {
+        acc += f;
+        const h = el("div", `divider ${cls}`);
+        const side = cls === "v" ? "left" : "top";
+        h.style[side] = `${acc / tot * 100}%`;
+        h.onpointerdown = (e) => {
+          e.stopPropagation(); h.setPointerCapture(e.pointerId); h.dataset.drag = "";
+          const size = cls === "v" ? canvas.clientWidth : canvas.clientHeight, start = cls === "v" ? e.clientX : e.clientY;
+          const a0 = L[key][i], b0 = L[key][i + 1];
+          h.onpointermove = (ev) => {
+            const d = ((cls === "v" ? ev.clientX : ev.clientY) - start) / size * tot;
+            const a = Math.max(.2, Math.min(a0 + b0 - .2, a0 + d));
+            L[key][i] = +a.toFixed(2); L[key][i + 1] = +(a0 + b0 - a).toFixed(2);
+            canvas.style[cls === "v" ? "gridTemplateColumns" : "gridTemplateRows"] = L[key].map(q => `${q}fr`).join(" ");
+            h.style[side] = `${L[key].slice(0, i + 1).reduce((x, y) => x + y, 0) / tot * 100}%`;
+          };
+          h.onpointerup = () => { h.onpointermove = null; draw(); };
+        };
+        canvas.append(h);
+      });
+    };
+    dividers("cols", "v"); dividers("rows", "h");
+  }
+  const cellAt = (e) => {
+    const t = document.elementsFromPoint(e.clientX, e.clientY).find(n => n.classList?.contains("cell"));
+    return t ? { c: +t.dataset.c, r: +t.dataset.r } : null;
+  };
+  canvas.onpointerdown = (e) => {
+    const k = cellAt(e); if (!k) return;
+    canvas.setPointerCapture(e.pointerId);
+    sel = { c0: k.c, r0: k.r, c1: k.c, r1: k.r }; draw();
+    canvas.onpointermove = (ev) => {
+      const k2 = cellAt(ev);
+      if (k2 && (k2.c !== sel.c1 || k2.r !== sel.r1)) { sel.c1 = k2.c; sel.r1 = k2.r; draw(); }
+    };
+    canvas.onpointerup = () => {
+      canvas.onpointermove = null; canvas.onpointerup = null;
+      const z = { c: Math.min(sel.c0, sel.c1), r: Math.min(sel.r0, sel.r1), cs: Math.abs(sel.c1 - sel.c0) + 1, rs: Math.abs(sel.r1 - sel.r0) + 1 };
+      const hit = (q) => q.c < z.c + z.cs && z.c < q.c + q.cs && q.r < z.r + z.rs && z.r < q.r + q.rs;
+      L.zones = L.zones.filter(q => !hit(q)).concat([z]); sel = null; draw();
+    };
+  };
+  draw();
+}
+document.getElementById("layoutBtn").onclick = openGallery;
+function toggleSideline() {
+  sidelineOpen = !sidelineOpen; localStorage.setItem("mf-proto-sideline", sidelineOpen ? "open" : "closed");
+  render();
+  // Auto layouts may gain or lose a slot once the slide has freed or taken the room.
+  setTimeout(render, 300);
+}
+document.getElementById("sideToggle").onclick = toggleSideline;
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeModal();
+  if (e.ctrlKey && e.key.toLowerCase() === "b") { e.preventDefault(); toggleSideline(); }
+  if (e.ctrlKey && e.key.toLowerCase() === "l") { e.preventDefault(); openGallery(); }
+  if (e.ctrlKey && /^[1-9]$/.test(e.key)) { const L = allLayouts()[+e.key - 1]; if (L) { e.preventDefault(); useLayout(L.id); } }
+});
+
+make(10); render();
+</script>
+</body>

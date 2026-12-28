@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gyrus: sideline with sleeping sessions (mockup)</title>
+<style>
+  :root { --page:#0b0c0f; --well:#121419; --card:#171a20; --border:#272b33; --text:#c9ced8; --muted:#7c8494; --bright:#f1f3f7;
+          --ok:#3fb950; --warn:#e3b341; --err:#f85149; --accent:#2f81f7; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #05060a; color: var(--text); font: 13px/1.4 "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size: 15px; color: var(--bright); margin: 18px 24px 4px; }
+  p.lead { margin: 0 24px 16px; color: var(--muted); max-width: 900px; }
+  .row { display: flex; gap: 28px; padding: 0 24px 30px; flex-wrap: wrap; align-items: flex-start; }
+  .variant { display: flex; flex-direction: column; gap: 8px; }
+  .variant h2 { margin: 0; font-size: 13px; color: var(--bright); }
+  .variant .note { color: var(--muted); font-size: 12px; max-width: 300px; }
+
+  /* A window: sideline + a stand-in field */
+  .win { width: 300px; height: 560px; display: flex; gap: 10px; padding: 10px; background: var(--page); border: 1px solid var(--border); border-radius: 10px; }
+  .field { flex: 1; border-radius: 8px; border: 1px dashed var(--border); display: grid; place-items: center; color: var(--muted); font-size: 12px; text-align: center; padding: 6px; }
+
+  .sideline { width: 170px; flex: none; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .group { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: auto; }
+  .label { flex: none; display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 2px 2px 0; user-select: none; }
+  .label .count { margin-left: auto; text-transform: none; letter-spacing: 0; }
+  .label button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; width: 100%; }
+  .label .caret { display: inline-block; transition: transform .15s; }
+  .collapsed .caret { transform: rotate(-90deg); }
+  .collapsed .group { display: none; }
+
+  .chip { flex: none; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 0; border-radius: 7px; cursor: pointer; position: relative; overflow: hidden;
+          background: var(--card); border: 1px solid var(--border); color: var(--text); white-space: nowrap; font: inherit; text-align: left; width: 100%; }
+  .chip:hover { border-color: var(--muted); color: var(--bright); }
+  .bar { align-self: stretch; width: 6px; flex: none; background: var(--pc); }
+  .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--muted); }
+  .dot[data-s="working"] { background: var(--ok); box-shadow: 0 0 6px 1px var(--ok); animation: breathe 1.4s ease-in-out infinite; }
+  .dot[data-s="waiting"] { background: var(--warn); }
+  @keyframes breathe { 50% { opacity: .35; } }
+  .chip[data-alert] { border-color: #e3b34199; }
+
+  /* Asleep: dimmed, color bar faded, a moon in place of the dot, an age on the right */
+  .chip.asleep { background: transparent; border-style: dashed; color: var(--muted); }
+  .chip.asleep .bar { opacity: .35; }
+  .chip.asleep:hover { color: var(--text); border-style: solid; }
+  .moon { width: 10px; height: 10px; flex: none; color: var(--muted); }
+  .age { font-size: 11px; color: var(--muted); opacity: .8; }
+
+  /* Variant A: two labelled sections, asleep pinned to the bottom */
+  .va .sleepzone { margin-top: auto; border-top: 1px solid var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  /* Variant B: collapsible asleep group directly under the active ones */
+  .vb .sleepzone { border-top: 1px solid var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  /* Variant C: asleep as compact rows (no card), pinned bottom */
+  .vc .sleepzone { margin-top: auto; border-top: 1px solid var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
+  .vc .chip.asleep { height: 24px; border: none; font-size: 12px; border-radius: 5px; }
+  .vc .chip.asleep:hover { background: var(--card); }
+  .vc .chip.asleep .bar { width: 3px; margin: 5px 0; border-radius: 2px; }
+
+  /* Right-click menu */
+  .menu { position: fixed; z-index: 10; min-width: 170px; padding: 4px; background: #1c1f26; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 30px #000c; display: none; }
+  .menu button { all: unset; display: flex; gap: 8px; align-items: center; width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 5px; cursor: pointer; color: var(--text); }
+  .menu button:hover { background: #2a2f39; color: var(--bright); }
+  .menu hr { border: none; border-top: 1px solid var(--border); margin: 4px 2px; }
+  .menu .k { margin-left: auto; color: var(--muted); font-size: 11px; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #1c1f26; border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; display: none; }
+</style>
+</head>
+<body>
+<h1>Sideline with sleeping sessions: pick a layout</h1>
+<p class="lead">Live mockup. <b>Right-click</b> a tab for Sleep / Wake / Wake fresh. <b>Click</b> a sleeping tab to wake it (it moves up to Active).
+Dot colors as in v1.0.30: green glow = working or agents running, amber = your turn. Sleeping tabs show a moon and how long they've slept.</p>
+
+<div class="row" id="row"></div>
+
+<div class="menu" id="menu"></div>
+<div class="toast" id="toast"></div>
+
+<template id="moon"><svg class="moon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6 1a7 7 0 1 0 9 9A6 6 0 0 1 6 1z"/></svg></template>
+
+<script>
+const seed = [
+  { n: "family-stream", c: "#e3b341", s: "waiting", z: false },
+  { n: "Pokedex",       c: "#3fb950", s: "working", z: false },
+  { n: "FaceMorpher",   c: "#f85149", s: "idle",    z: false },
+  { n: "OldApp",   c: "#39c5cf", s: "idle",    z: false },
+  { n: "MoneyManager",  c: "#2f81f7", s: "idle",    z: true, age: "2h" },
+  { n: "ClaudeBookie",  c: "#f0883e", s: "idle",    z: true, age: "40m" },
+  { n: "SmartCal",      c: "#2f81f7", s: "idle",    z: true, age: "1d" },
+  { n: "ChromeTabs",    c: "#3fb950", s: "idle",    z: true, age: "3d" },
+  { n: "GlowBox",       c: "#3fb950", s: "idle",    z: true, age: "5h" },
+  { n: "Billing",  c: "#3fb950", s: "idle",    z: true, age: "20m" },
+];
+const variants = [
+  { k: "va", t: "A. Two sections, Asleep pinned to the bottom", note: "Active at the top, a divider, Asleep at the bottom of the column. Empty space sits between them. My pick: the split is obvious at a glance and Asleep never moves." },
+  { k: "vb", t: "B. Asleep folds away under Active", note: "Asleep sits right under the active tabs and can be collapsed to one line (\"Asleep · 6\"). Tidiest with many sleepers; one more click to reach them." },
+  { k: "vc", t: "C. Asleep as a compact list at the bottom", note: "Same as A but sleeping tabs are slim rows without a card, so more fit and they clearly read as 'not running'." },
+];
+const state = Object.fromEntries(variants.map(v => [v.k, seed.map(x => ({ ...x }))]));
+const collapsed = { vb: false };
+const moon = () => document.getElementById("moon").content.firstElementChild.cloneNode(true);
+
+function chip(v, x, i) {
+  const b = document.createElement("button");
+  b.className = "chip" + (x.z ? " asleep" : "");
+  b.style.setProperty("--pc", x.c);
+  if (!x.z && x.s === "waiting") b.dataset.alert = "";
+  b.title = x.z ? `${x.n} - asleep ${x.age}. Click to wake (resumes the conversation)` : `${x.n}`;
+  b.innerHTML = `<span class="bar"></span>`;
+  if (x.z) b.append(moon()); else { const d = document.createElement("span"); d.className = "dot"; d.dataset.s = x.s; b.append(d); }
+  const nm = document.createElement("span"); nm.className = "name"; nm.textContent = x.n; b.append(nm);
+  if (x.z) { const a = document.createElement("span"); a.className = "age"; a.textContent = x.age; b.append(a); }
+  b.onclick = () => { if (x.z) wake(v, i, false); else toast(`${x.n} opens on the field`); };
+  b.oncontextmenu = (e) => { e.preventDefault(); openMenu(e, v, i); };
+  return b;
+}
+
+function render() {
+  const row = document.getElementById("row"); row.innerHTML = "";
+  for (const v of variants) {
+    const list = state[v.k];
+    const awake = list.map((x, i) => [x, i]).filter(([x]) => !x.z), asleep = list.map((x, i) => [x, i]).filter(([x]) => x.z);
+    const wrap = document.createElement("div"); wrap.className = "variant";
+    wrap.innerHTML = `<h2>${v.t}</h2>`;
+    const win = document.createElement("div"); win.className = "win " + v.k;
+    const side = document.createElement("aside"); side.className = "sideline";
+    const la = document.createElement("div"); la.className = "label"; la.innerHTML = `Active <span class="count">${awake.length}</span>`;
+    const ga = document.createElement("div"); ga.className = "group"; awake.forEach(([x, i]) => ga.append(chip(v.k, x, i)));
+    side.append(la, ga);
+    if (asleep.length) {
+      const zone = document.createElement("div"); zone.className = "sleepzone" + (v.k === "vb" && collapsed.vb ? " collapsed" : "");
+      const lz = document.createElement("div"); lz.className = "label";
+      if (v.k === "vb") {
+        const t = document.createElement("button"); t.innerHTML = `<span class="caret">▾</span> Asleep <span class="count">${asleep.length}</span>`;
+        t.onclick = () => { collapsed.vb = !collapsed.vb; render(); }; lz.append(t);
+      } else lz.innerHTML = `Asleep <span class="count">${asleep.length}</span>`;
+      const gz = document.createElement("div"); gz.className = "group"; asleep.forEach(([x, i]) => gz.append(chip(v.k, x, i)));
+      zone.append(lz, gz); side.append(zone);
+    }
+    const f = document.createElement("div"); f.className = "field"; f.textContent = "field (open tiles)";
+    win.append(side, f);
+    const note = document.createElement("div"); note.className = "note"; note.textContent = v.note;
+    wrap.append(win, note); row.append(wrap);
+  }
+}
+
+function wake(v, i, fresh) {
+  const x = state[v][i]; x.z = false; x.s = "idle";
+  toast(fresh ? `${x.n}: new session in its folder` : `${x.n}: resuming its conversation…`); render();
+}
+function sleep(v, i) {
+  const x = state[v][i];
+  if (x.s === "working") { toast(`${x.n} is working; Sleep would ask you to confirm first`); return; }
+  x.z = true; x.age = "now"; render(); toast(`${x.n} is asleep (frees about 600 MB)`);
+}
+function openMenu(e, v, i) {
+  const x = state[v][i], m = document.getElementById("menu");
+  m.innerHTML = x.z
+    ? `<button data-a="wake">Wake <span class="k">click</span></button><button data-a="fresh">Wake fresh</button><hr><button data-a="close">Close tab</button>`
+    : `<button data-a="open">Open</button><button data-a="sleep">Sleep</button><hr><button data-a="close">Close session</button>`;
+  m.style.left = e.clientX + "px"; m.style.top = e.clientY + "px"; m.style.display = "block";
+  m.onclick = (ev) => {
+    const a = ev.target.closest("button")?.dataset.a; m.style.display = "none";
+    if (a === "wake") wake(v, i, false); else if (a === "fresh") wake(v, i, true); else if (a === "sleep") sleep(v, i);
+    else if (a === "open") toast(`${x.n} opens on the field`); else if (a === "close") { state[v].splice(i, 1); render(); }
+  };
+}
+document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) document.getElementById("menu").style.display = "none"; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.getElementById("menu").style.display = "none"; });
+let tt; function toast(s) { const t = document.getElementById("toast"); t.textContent = s; t.style.display = "block"; clearTimeout(tt); tt = setTimeout(() => t.style.display = "none", 1800); }
+render();
+</script>
+</body>
+</html>

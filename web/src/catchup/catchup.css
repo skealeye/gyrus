@@ -1,0 +1,96 @@
+/* Catch up: values from the approved mockup, docs/design/prototypes/catch-up.html. The mockup's palette is scoped
+   here so the overlay looks as approved; z-index sits above a popped-out or full-screen tile, below the toast. */
+.cu-back {
+  --cu-page: var(--page); --cu-card: var(--card); --cu-border: var(--border); --cu-text: var(--text); --cu-muted: var(--muted); --cu-bright: var(--bright);
+  --cu-warn: var(--warn); --cu-blue: var(--accent);
+  position: fixed; inset: 0; z-index: 85; background: color-mix(in srgb, var(--scrim) 85%, transparent); backdrop-filter: blur(6px);
+  color: var(--cu-text); font: calc(var(--text-scale) * 13px)/1.45 var(--font-ui);
+  animation: cu-fade .16s ease-out;
+}
+@keyframes cu-fade { from { opacity: 0; } }
+.cu-panel { position: absolute; inset: 56px 40px 28px; display: flex; flex-direction: column; gap: 12px; }
+.cu-panel:focus { outline: none; }
+.cu-bar { display: flex; align-items: center; gap: 10px; }
+.cu-bar h1 { margin: 0; font-size: calc(var(--text-scale) * 16px); color: var(--cu-bright); }
+.cu-sub { color: var(--cu-muted); font-size: calc(var(--text-scale) * 12px); }
+.cu-sp { flex: 1; }
+.cu-filter { width: 340px; font: inherit; color: var(--cu-bright); background: var(--cu-card); border: 1px solid var(--cu-border); border-radius: 8px; padding: 8px 12px; outline: none; }
+.cu-filter:focus { border-color: var(--cu-blue); }
+.cu-seg { display: inline-flex; border: 1px solid var(--cu-border); border-radius: 7px; overflow: hidden; }
+.cu-seg button { font: inherit; font-size: calc(var(--text-scale) * 12px); color: var(--cu-muted); background: var(--cu-card); border: 0; padding: 5px 10px; cursor: pointer; }
+.cu-seg button[aria-pressed="true"] { color: var(--cu-bright); background: var(--hover); }
+.cu-seg button:focus-visible { outline: 2px solid var(--cu-blue); outline-offset: -2px; }
+.cu-cards { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; align-content: start; padding: 2px; }
+.cu-cards[data-view="list"] { grid-template-columns: 1fr; gap: 6px; }
+.cu-card { --c: var(--cu-muted); position: relative; border-radius: 10px; background: var(--cu-card); border: 1px solid var(--cu-border); border-left: 5px solid var(--c); padding: 10px 12px 10px 12px; cursor: pointer;
+  display: flex; flex-direction: column; gap: 6px; min-width: 0; transition: border-color .12s, box-shadow .12s; }
+.cu-card[data-rise] { animation: cu-rise .22s cubic-bezier(.3,.8,.3,1) both; }
+@keyframes cu-rise { from { opacity: 0; transform: translateY(6px); } }
+.cu-card:hover, .cu-card[data-sel] { border-color: color-mix(in srgb, var(--c) 70%, var(--cu-border)); border-left-color: var(--c); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 50%, transparent), 0 8px 24px color-mix(in srgb, var(--shadow) 40%, transparent); }
+.cu-card[data-state="waiting"] { background: color-mix(in srgb, var(--cu-warn) 6%, var(--cu-card)); }
+.cu-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cu-nm { color: var(--cu-bright); font-weight: 650; font-size: calc(var(--text-scale) * 14px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cu-pill { font-size: calc(var(--text-scale) * 11px); padding: 1px 8px; border-radius: 999px; border: 1px solid var(--cu-border); color: var(--cu-muted); white-space: nowrap; }
+.cu-pill[data-s="waiting"] { position: relative; color: var(--cu-warn); border-color: color-mix(in srgb, var(--cu-warn) 40%, transparent); background: color-mix(in srgb, var(--cu-warn) 10%, transparent); }
+/* The nudge ring is drawn once on ::after, 3px around the pill's border, and only its opacity animates (a box-shadow
+   keyframe repaints every frame). */
+.cu-pill[data-s="waiting"]::after {
+  content: ""; position: absolute; inset: -4px; pointer-events: none; border-radius: 999px;
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--cu-warn) 20%, transparent); opacity: 0; will-change: opacity;
+  animation: cu-nudge 1.6s ease-in-out infinite;
+}
+.cu-pill[data-s="working"] { color: var(--cu-blue); border-color: color-mix(in srgb, var(--cu-blue) 33%, transparent); }
+@keyframes cu-nudge { 50% { opacity: 1; } }
+.cu-ago { color: var(--cu-muted); font-size: calc(var(--text-scale) * 11px); white-space: nowrap; }
+.cu-new { font-size: calc(var(--text-scale) * 10px); font-weight: 700; letter-spacing: .05em; color: var(--on-accent); background: var(--cu-blue); border-radius: 4px; padding: 0 5px; }
+.cu-where { color: var(--cu-muted); font-size: calc(var(--text-scale) * 11px); display: flex; align-items: center; gap: 6px; }
+.cu-q { color: var(--cu-bright); display: flex; gap: 6px; min-width: 0; }
+.cu-q b { color: var(--c); font-weight: 700; flex: none; }
+.cu-q span { overflow-wrap: anywhere; }
+.cu-q[data-none] span { color: var(--cu-muted); }
+.cu-a { color: var(--cu-text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; overflow-wrap: anywhere; }
+.cu-a[data-ask] { color: var(--cu-warn); }
+.cu-cards[data-view="list"] .cu-card { flex-direction: row; align-items: baseline; gap: 14px; padding: 8px 12px; }
+.cu-cards[data-view="list"] .cu-head { width: 300px; flex: none; }
+.cu-cards[data-view="list"] .cu-q { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.cu-cards[data-view="list"] .cu-q b { margin-right: 6px; }
+.cu-cards[data-view="list"] .cu-a, .cu-cards[data-view="list"] .cu-where { display: none; }
+/* List rows keep only the History toggle, at the end of the row; an open row's history unfolds underneath it. */
+.cu-cards[data-view="list"] .cu-card { flex-wrap: wrap; }
+.cu-cards[data-view="list"] .cu-actions { margin: 0; flex: none; }
+.cu-cards[data-view="list"] .cu-actions [data-a="open"], .cu-cards[data-view="list"] .cu-actions [data-a="pop"] { display: none; }
+.cu-cards[data-view="list"] .cu-hist { flex-basis: 100%; }
+.cu-actions { display: flex; gap: 6px; margin-top: 2px; }
+.cu-btn { font: inherit; font-size: calc(var(--text-scale) * 11px); color: var(--cu-text); background: var(--cu-card); border: 1px solid var(--cu-border); border-radius: 6px; padding: 3px 8px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center; }
+.cu-btn:hover { border-color: var(--cu-muted); color: var(--cu-bright); }
+.cu-btn:focus-visible { outline: 2px solid var(--cu-blue); outline-offset: 1px; }
+.cu-hist { display: none; border-top: 1px solid var(--cu-border); margin-top: 4px; padding-top: 8px; max-height: 260px; overflow: auto; cursor: default; }
+.cu-card[data-expanded] .cu-hist { display: block; }
+.cu-card[data-expanded] { grid-column: 1 / -1; }
+.cu-card[data-expanded] .cu-hist { animation: cu-unfold .28s cubic-bezier(.3,.8,.3,1); }
+@keyframes cu-unfold { from { opacity: 0; max-height: 0; } to { opacity: 1; max-height: 260px; } }
+.cu-turn { padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.cu-turn:hover { background: color-mix(in srgb, var(--cu-bright) 3%, transparent); }
+.cu-tq { color: var(--cu-bright); }
+.cu-ta { color: var(--cu-muted); font-size: calc(var(--text-scale) * 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cu-tt { color: var(--cu-muted); font-size: calc(var(--text-scale) * 11px); float: right; margin-left: 8px; }
+.cu-hist-note { color: var(--cu-muted); font-size: calc(var(--text-scale) * 12px); padding: 6px 8px; display: flex; align-items: center; gap: 8px; }
+.cu-back mark { background: color-mix(in srgb, var(--cu-blue) 27%, transparent); color: var(--cu-bright); border-radius: 2px; }
+.cu-foot { color: var(--cu-muted); font-size: calc(var(--text-scale) * 11px); display: flex; gap: 14px; }
+.cu-empty { color: var(--cu-muted); padding: 30px; text-align: center; grid-column: 1 / -1; }
+.cu-spin { width: 10px; height: 10px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--cu-blue) 27%, transparent); border-top-color: var(--cu-blue); animation: cu-spin .8s linear infinite; flex: none; }
+@keyframes cu-spin { to { transform: rotate(360deg); } }
+
+/* Running outside Gyrus: dashed, no fill; the card body is not a click target (only its button). */
+.cu-group { grid-column: 1 / -1; margin: 6px 0 0; color: var(--cu-muted); font-size: calc(var(--text-scale) * 11px); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.cu-card.cu-out { border-style: dashed; border-left-style: solid; background: transparent; cursor: default; }
+.cu-btn.cu-primary { color: var(--on-accent); background: var(--cu-blue); border-color: var(--cu-blue); font-weight: 600; }
+.cu-btn.cu-primary:hover { color: var(--on-accent); filter: brightness(1.1); }
+.cu-remind { font-size: calc(var(--text-scale) * 12px); color: var(--cu-warn); border: 1px solid color-mix(in srgb, var(--cu-warn) 33%, transparent); background: color-mix(in srgb, var(--cu-warn) 7%, transparent); border-radius: 7px; padding: 6px 9px; }
+.cu-cards[data-view="list"] .cu-out .cu-where { display: block; flex: none; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cu-cards[data-view="list"] .cu-out .cu-remind { flex-basis: 100%; }
+
+/* Reduced motion: no rise, slide (FLIP is skipped in code) or unfold. */
+html[data-motion="reduced"] .cu-back,
+html[data-motion="reduced"] .cu-card[data-rise],
+html[data-motion="reduced"] .cu-card[data-expanded] .cu-hist { animation: none; }

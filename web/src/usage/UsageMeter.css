@@ -1,0 +1,16 @@
+.meter { display: flex; align-items: center; gap: 8px; white-space: nowrap; flex: none; }
+.meter-label { font-size: calc(var(--text-scale) * 11px); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.meter-bar { width: 84px; height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--muted) 25%, var(--well)); }
+.meter-fill { height: 100%; border-radius: 3px; background: var(--accent); }
+.meter[data-warn] .meter-fill { background: var(--warn); }
+.meter-pct { font-weight: 600; color: var(--bright); font-variant-numeric: tabular-nums; }
+.meter-resets { color: var(--muted); }
+.meter[data-stale] { opacity: 0.55; }
+.topbar-sep { width: 1px; height: 22px; background: var(--border); flex: none; }
+.remote-chip {
+  display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 6px; cursor: pointer;
+  font: inherit; color: var(--text); background: var(--well); border: 1px solid var(--border); white-space: nowrap; flex: none;
+}
+/* Labels collapse before anything could wrap: first the reset text, then the word labels, then the bars shrink. */
+@media (max-width: 1500px) { .meter-resets { display: none; } }
+@media (max-width: 1150px) { .meter-label { display: none; } .meter-bar { width: 56px; } }

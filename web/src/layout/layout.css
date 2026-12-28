@@ -1,0 +1,75 @@
+/* Layout gallery and editor (FancyZones-style). Values from the approved prototype, docs/design/prototypes/stage-dock.html. */
+.layout-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 6px; cursor: pointer;
+  font: inherit; font-size: calc(var(--text-scale) * 12px); color: var(--text); background: var(--card); border: 1px solid var(--border);
+}
+.layout-btn:hover { border-color: var(--muted); color: var(--bright); }
+.layout-btn:focus-visible { outline: 2px solid var(--accent); }
+.layout-btn kbd { margin-left: 2px; }
+
+.lay-back {
+  position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: color-mix(in srgb, var(--shadow) 60%, transparent); backdrop-filter: blur(4px);
+  animation: lay-fade 140ms ease-out;
+}
+.lay-modal {
+  width: min(980px, 94vw); max-height: 90vh; overflow: auto; box-sizing: border-box; color: var(--text); font-size: calc(var(--text-scale) * 13px);
+  background: var(--well); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: 0 30px 80px color-mix(in srgb, var(--shadow) 80%, transparent);
+  animation: lay-in 200ms cubic-bezier(.34, 1.4, .64, 1);
+}
+.lay-modal:focus { outline: none; }
+@keyframes lay-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lay-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+html[data-motion="reduced"] .lay-back, html[data-motion="reduced"] .lay-modal { animation: none; }
+.lay-modal h2 { margin: 0 0 12px; font-size: calc(var(--text-scale) * 15px); color: var(--bright); display: flex; align-items: center; gap: 10px; }
+.lay-sp { flex: 1; }
+.lay-modal .btn-go { background: var(--ok); border-color: var(--ok); color: var(--on-ok); }
+.lay-modal .btn-go:hover { background: color-mix(in srgb, var(--ok) 85%, var(--bright)); }
+
+.lay-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.lay-card { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 10px; cursor: pointer; text-align: left; }
+.lay-card:hover { border-color: var(--muted); }
+.lay-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lay-card[data-active] { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok); }
+.lay-card-head { display: flex; align-items: center; gap: 6px; height: 20px; margin-bottom: 8px; color: var(--bright); font-weight: 600; min-width: 0; }
+.lay-card-head > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lay-ic { background: none; border: 0; color: var(--muted); cursor: pointer; font: inherit; font-size: calc(var(--text-scale) * 13px); line-height: 1; padding: 2px 4px; border-radius: 4px; }
+.lay-ic:hover { color: var(--bright); background: var(--hover); }
+.lay-ic:focus-visible { outline: 2px solid var(--accent); }
+.lay-card-sub { color: var(--muted); font-size: calc(var(--text-scale) * 11px); margin-top: 6px; }
+.lay-preview { height: 96px; display: grid; gap: 3px; }
+.lay-preview > div { background: var(--border); border-radius: 3px; }
+.lay-preview[data-dynamic="auto"] { opacity: .55; }
+
+.lay-foot { display: flex; gap: 8px; margin-top: 12px; align-items: center; color: var(--muted); font-size: calc(var(--text-scale) * 12px); }
+.lay-swap { display: inline-flex; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.lay-swap button { font: inherit; font-size: calc(var(--text-scale) * 12px); color: var(--text); background: var(--card); border: 0; padding: 4px 10px; cursor: pointer; }
+.lay-swap button[aria-pressed="true"] { color: var(--bright); background: color-mix(in srgb, var(--ok) 22%, var(--card)); }
+.lay-swap button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* The editor: drag across cells to make a slot, drag the lines to resize. */
+.ed-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; color: var(--muted); font-size: calc(var(--text-scale) * 12px); }
+.ed-tools input[type=text] {
+  font: inherit; color: var(--bright); background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; width: 180px;
+}
+.ed-tools input[type=text]:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.ed-stepper { display: inline-flex; align-items: center; gap: 4px; }
+.ed-stepper b { color: var(--bright); min-width: 14px; text-align: center; }
+.ed-stepper .btn { padding: 0 9px; }
+.ed-canvas {
+  position: relative; height: 420px; display: grid; border: 1px solid var(--border); border-radius: 8px; background: var(--well);
+  user-select: none; touch-action: none;
+}
+.ed-cell { border: 1px dashed color-mix(in srgb, var(--bright) 8%, transparent); }
+.ed-cell[data-sel] { background: color-mix(in srgb, var(--ok) 20%, transparent); }
+.ed-zone {
+  position: relative; z-index: 2; margin: 4px; border: 2px solid var(--ok); border-radius: 6px; background: color-mix(in srgb, var(--ok) 10%, transparent); display: grid;
+  place-items: center; color: var(--bright); font-size: calc(var(--text-scale) * 22px); font-weight: 700; pointer-events: none;
+}
+.ed-zone button {
+  pointer-events: auto; position: absolute; top: 4px; right: 4px; font-size: calc(var(--text-scale) * 11px); background: color-mix(in srgb, var(--well) 53%, transparent); color: var(--bright);
+  border: 1px solid color-mix(in srgb, var(--bright) 20%, transparent); border-radius: 4px; cursor: pointer;
+}
+.ed-divider { position: absolute; z-index: 3; background: transparent; }
+.ed-divider:hover, .ed-divider[data-drag] { background: color-mix(in srgb, var(--accent) 53%, transparent); }
+.ed-divider.v { top: 0; bottom: 0; width: 8px; margin-left: -4px; cursor: col-resize; }
+.ed-divider.h { left: 0; right: 0; height: 8px; margin-top: -4px; cursor: row-resize; }

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mainframe — Catch up mockup (throwaway)</title>
+<style>
+  :root { --page:#0b0c0f; --well:#121419; --card:#171a20; --border:#272b33; --text:#c9ced8; --muted:#7c8494; --bright:#f1f3f7; --ok:#3fb950; --warn:#e3b341; --blue:#58a6ff; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--page); color: var(--text); font: 13px/1.45 "Segoe UI", system-ui, sans-serif; }
+  .top { height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; background: var(--well); border-bottom: 1px solid var(--border); }
+  .top .name { color: var(--bright); font-weight: 700; }
+  .top .ver { color: var(--muted); font-size: 11px; }
+  .top .sp { flex: 1; }
+  .btn { font: inherit; font-size: 12px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center; }
+  .btn:hover { border-color: var(--muted); color: var(--bright); }
+  kbd { font: 500 10px "Cascadia Code", Consolas, monospace; padding: 1px 5px; border-radius: 4px; color: var(--muted); background: var(--page); border: 1px solid var(--border); }
+  .meter { color: var(--muted); font-size: 11px; letter-spacing: .04em; }
+  /* The app behind: just enough to show the overview sits on top of the real layout. */
+  .app { position: absolute; inset: 44px 0 0 0; display: grid; grid-template-columns: 170px 1fr 1fr; gap: 8px; padding: 8px; }
+  .side { display: flex; flex-direction: column; gap: 6px; }
+  .chip { height: 30px; border-radius: 7px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; gap: 8px; overflow: hidden; }
+  .chip i { width: 6px; align-self: stretch; }
+  .tile { border-radius: 9px; border: 2px solid var(--c); background: #0c0d10; overflow: hidden; }
+  .tile header { height: 30px; background: color-mix(in srgb, var(--c) 28%, var(--well)); color: var(--bright); display: flex; align-items: center; padding: 0 10px; font-weight: 600; }
+  .tile pre { margin: 0; padding: 10px; font: 12px/1.5 "Cascadia Code", Consolas, monospace; color: #8b93a3; }
+
+  /* Catch up overview */
+  .back { position: fixed; inset: 0; z-index: 50; background: #05060acc; backdrop-filter: blur(6px); display: none; }
+  .back[data-open] { display: block; animation: fade .16s ease-out; }
+  @keyframes fade { from { opacity: 0; } }
+  .panel { position: absolute; inset: 56px 40px 28px; display: flex; flex-direction: column; gap: 12px; }
+  .bar { display: flex; align-items: center; gap: 10px; }
+  .bar h1 { margin: 0; font-size: 16px; color: var(--bright); }
+  .bar .sub { color: var(--muted); font-size: 12px; }
+  .bar .sp { flex: 1; }
+  .filter { width: 340px; font: inherit; color: var(--bright); background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; outline: none; }
+  .filter:focus { border-color: var(--blue); }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 12px; color: var(--muted); background: var(--card); border: 0; padding: 5px 10px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { color: var(--bright); background: #2b303a; }
+  .cards { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; align-content: start; padding: 2px; }
+  .cards[data-view="list"] { grid-template-columns: 1fr; gap: 6px; }
+  .card { position: relative; border-radius: 10px; background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--c); padding: 10px 12px 10px 12px; cursor: pointer;
+    display: flex; flex-direction: column; gap: 6px; transition: border-color .12s, box-shadow .12s; }
+  .card[data-rise] { animation: rise .22s cubic-bezier(.3,.8,.3,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+  .card:hover, .card[data-sel] { border-color: color-mix(in srgb, var(--c) 70%, var(--border)); border-left-color: var(--c); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 50%, transparent), 0 8px 24px #0006; }
+  .card[data-state="waiting"] { background: color-mix(in srgb, var(--warn) 6%, var(--card)); }
+  .head { display: flex; align-items: center; gap: 8px; }
+  .head .nm { color: var(--bright); font-weight: 650; font-size: 14px; }
+  .head .sp { flex: 1; }
+  .pill { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+  .pill[data-s="waiting"] { color: var(--warn); border-color: #e3b34166; background: #e3b3411a; animation: nudge 1.6s ease-in-out infinite; }
+  .pill[data-s="working"] { color: var(--blue); border-color: #58a6ff55; }
+  @keyframes nudge { 50% { box-shadow: 0 0 0 3px #e3b34133; } }
+  .ago { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .new { font-size: 10px; font-weight: 700; letter-spacing: .05em; color: #0b0c0f; background: var(--blue); border-radius: 4px; padding: 0 5px; }
+  .where { color: var(--muted); font-size: 11px; }
+  .q { color: var(--bright); display: flex; gap: 6px; }
+  .q b { color: var(--c); font-weight: 700; }
+  .a { color: #aab1be; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .a.ask { color: var(--warn); }
+  .cards[data-view="list"] .card { flex-direction: row; align-items: baseline; gap: 14px; padding: 8px 12px; }
+  .cards[data-view="list"] .head { width: 300px; flex: none; }
+  .cards[data-view="list"] .q { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .cards[data-view="list"] .a, .cards[data-view="list"] .where { display: none; }
+  /* List rows keep only the History toggle, at the end of the row; an open row's history unfolds underneath it. */
+  .cards[data-view="list"] .card { flex-wrap: wrap; }
+  .cards[data-view="list"] .actions { margin: 0; flex: none; }
+  .cards[data-view="list"] .actions [data-a="open"], .cards[data-view="list"] .actions [data-a="pop"] { display: none; }
+  .cards[data-view="list"] .hist { flex-basis: 100%; }
+  .actions { display: flex; gap: 6px; margin-top: 2px; }
+  .actions .btn { padding: 3px 8px; font-size: 11px; }
+  .hist { display: none; border-top: 1px solid var(--border); margin-top: 4px; padding-top: 8px; max-height: 260px; overflow: auto; }
+  .card[data-expanded] .hist { display: block; }
+  .card[data-expanded] { grid-column: 1 / -1; }
+  .card[data-expanded] .hist { animation: unfold .28s cubic-bezier(.3,.8,.3,1); }
+  @keyframes unfold { from { opacity: 0; max-height: 0; } to { opacity: 1; max-height: 260px; } }
+  .turn { padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+  .turn:hover { background: #ffffff08; }
+  .turn .tq { color: var(--bright); }
+  .turn .ta { color: #8b93a3; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .turn .tt { color: var(--muted); font-size: 11px; float: right; }
+  mark { background: #58a6ff44; color: var(--bright); border-radius: 2px; }
+  .foot { color: var(--muted); font-size: 11px; display: flex; gap: 14px; }
+  .empty { color: var(--muted); padding: 30px; text-align: center; grid-column: 1 / -1; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 90; background: var(--card); border: 1px solid var(--border); color: var(--bright); padding: 7px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast[data-on] { opacity: 1; }
+  .note { position: fixed; right: 14px; bottom: 12px; color: var(--muted); font-size: 11px; z-index: 1; }
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="name">Mainframe</span><span class="ver">mockup</span>
+  <span class="meter">5-HOUR ▬▬▬▭▭ 41% · WEEKLY ▬▭▭▭▭ 18%</span>
+  <span class="sp"></span>
+  <button class="btn" id="open">Catch up <kbd>Ctrl+K</kbd></button>
+  <button class="btn">+ New session <kbd>Ctrl+N</kbd></button>
+</div>
+<div class="app" aria-hidden="true">
+  <div class="side" id="side"></div>
+  <div class="tile" style="--c:#e5534b"><header>Mainframe</header><pre>● Plan 6 brainstorm…</pre></div>
+  <div class="tile" style="--c:#57ab5a"><header>CrossLister</header><pre>● Waiting on eBay approval…</pre></div>
+</div>
+<div class="note">Throwaway mockup — fake sessions. Press Ctrl+K or click "Catch up".</div>
+
+<div class="back" id="back">
+  <div class="panel">
+    <div class="bar">
+      <h1>Catch up</h1>
+      <span class="sub" id="sub"></span>
+      <span class="sp"></span>
+      <div class="seg" role="group" aria-label="View"><button data-view="cards" aria-pressed="true">Cards</button><button data-view="list" aria-pressed="false">List</button></div>
+      <input class="filter" id="filter" placeholder="Filter sessions, or search what you asked…" autocomplete="off">
+    </div>
+    <div class="cards" id="cards" data-view="cards"></div>
+    <div class="foot"><span>↑↓←→ move</span><span>Enter open</span><span>Space show history</span><span>Esc close</span><span>Type to filter · searches every question and answer</span></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const now = Date.now();
+const m = (min) => now - min * 60000;
+// Fake sessions: status, when you left them, your last question, Claude's last answer, a short history.
+const S = [
+  { name: "OldApp", c: "#d29922", s: "waiting", at: m(4), seen: m(52), where: "minimized",
+    q: "Can you make the weather trait use the live API instead of the cached file?",
+    a: "Before I switch it over: the live API needs a key in .env. Should I add WEATHER_API_KEY to .env.example and read it at startup?", ask: true,
+    hist: [["Run the full suite and tell me what fails", "3 failures, all in test_rarity.py: the weights don't sum to 1 after the new tier."], ["Fix the rarity weights", "Done. Normalized the weights; all 1624 tests pass."]] },
+  { name: "pixel3d", c: "#539bf5", s: "waiting", at: m(11), seen: m(52), where: "open · slot 2",
+    q: "Export the voxel mesh as 3MF with colors per face", ask: true,
+    a: "Allow edit to src/export/threemf.py? (Claude wants to write 214 lines)",
+    hist: [["Why does the STL export lose colors?", "STL has no color; 3MF or OBJ+MTL keep them. 3MF is better for Bambu slicers."]] },
+  { name: "Mainframe", c: "#e5534b", s: "working", at: m(0.5), seen: m(52), where: "open · slot 1",
+    q: "Brainstorm Plan 6: navigation", a: "Building a clickable mockup of the Catch up overview…",
+    hist: [["Merge Plan 5", "Merged at v0.5.5; 252 frontend and 268 Python tests pass."], ["The swap animation looks scaled", "Fixed in v0.5.5: pictures are never scaled except when minimizing."]] },
+  { name: "CrossLister", c: "#57ab5a", s: "idle", at: m(95), seen: m(52), where: "open · slot 3",
+    q: "Is there anything left before eBay approves the app?",
+    a: "No. Everything for Task 13 is built and the 57 tests pass. The only blocker is eBay Developer Program approval; once it lands, set EBAY_APP_ID in .env and run the smoke test.",
+    hist: [["Write the resume steps", "Added to docs/STATUS.md: approval → .env → smoke test → enable the scheduler."]] },
+  { name: "PokemonInvestments", c: "#b083f0", s: "idle", at: m(240), seen: m(300), where: "minimized",
+    q: "Why is the 10-year forecast flat for Paldean Fates ETB?",
+    a: "Prophet fell back to the linear model: the series has only 41 points, below the 60 it needs. The flat line is the linear fit's slope rounding to zero at that scale.",
+    hist: [["Add the two new sets", "Added Surging Sparks and Prismatic Evolutions: 6 products, prices backfilled."]] },
+  { name: "strip-club-gdd", c: "#e275ad", s: "idle", at: m(1500), seen: m(1600), where: "minimized",
+    q: "Turn section 7 into a 12-week sprint plan", a: "Done: docs/sprint-plan.md, 12 weeks, milestones at weeks 4, 8 and 12.",
+    hist: [] },
+  { name: "RubyPaige", c: "#39c5cf", s: "working", at: m(2), seen: m(52), where: "minimized",
+    q: "Swap the divider SVG for the new one and rebuild", a: "Rebuilding the site… (3 of 5 pages)",
+    hist: [["Make the hero image lazy-load", "Added loading=lazy and width/height to stop layout shift."]] },
+];
+const ORDER = { waiting: 0, working: 1, idle: 2 };
+const ago = (t) => { const d = (now - t) / 60000; return d < 1 ? "just now" : d < 60 ? `${Math.round(d)} min ago` : d < 1440 ? `${Math.round(d / 60)} h ago` : `${Math.round(d / 1440)} d ago`; };
+const label = { waiting: "Needs you", working: "Working", idle: "Idle" };
+let sel = 0, shown = [], view = "cards";
+
+const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const hi = (t, f) => { const e = esc(t); if (!f) return e; const i = e.toLowerCase().indexOf(f.toLowerCase()); return i < 0 ? e : e.slice(0, i) + "<mark>" + e.slice(i, i + f.length) + "</mark>" + e.slice(i + f.length); };
+
+function render(rise = false) {
+  // FLIP: remember where each card was, so moved cards can slide from there.
+  const before = new Map([...document.querySelectorAll('.card')].map((e) => [e.dataset.name, e.getBoundingClientRect()]));
+  const f = document.getElementById("filter").value.trim();
+  const hit = (s) => !f || [s.name, s.q, s.a, ...s.hist.flat()].some((t) => t.toLowerCase().includes(f.toLowerCase()));
+  shown = S.filter(hit).sort((a, b) => ORDER[a.s] - ORDER[b.s] || b.at - a.at);
+  sel = Math.min(sel, Math.max(0, shown.length - 1));
+  const box = document.getElementById("cards");
+  box.dataset.view = view;
+  box.innerHTML = shown.length ? "" : `<div class="empty">Nothing matches “${esc(f)}”</div>`;
+  const waiting = S.filter((s) => s.s === "waiting").length, fresh = S.filter((s) => s.at > s.seen).length;
+  document.getElementById("sub").textContent = `${S.length} sessions · ${waiting} need you · ${fresh} changed since you last looked`;
+  shown.forEach((s, i) => {
+    const el = document.createElement("div");
+    el.className = "card"; el.style.setProperty("--c", s.c); el.dataset.state = s.s; el.dataset.name = s.name;
+    if (rise) { el.dataset.rise = ""; el.style.animationDelay = `${i * 25}ms`; }
+    if (i === sel) el.dataset.sel = "";
+    // An expanded card keeps the row it was in and spans it; the cards that shared that row flow on below it.
+    if (s.expanded) { el.dataset.expanded = ""; if (view === "cards") el.style.gridRow = String(Math.floor(i / cols()) + 1); }
+    const histHit = f && !hit({ ...s, hist: [] }) ? s.hist.find((h) => h.join(" ").toLowerCase().includes(f.toLowerCase())) : null;
+    el.innerHTML = `
+      <div class="head"><span class="nm">${hi(s.name, f)}</span>${s.at > s.seen ? '<span class="new">NEW</span>' : ""}<span class="sp"></span>
+        <span class="pill" data-s="${s.s}">${label[s.s]}</span><span class="ago">${ago(s.at)}</span></div>
+      <div class="q"><b>You</b><span>${hi(histHit ? histHit[0] : s.q, f)}</span></div>
+      <div class="a${s.ask ? " ask" : ""}">${s.ask ? "? " : ""}${hi(histHit ? histHit[1] : s.a, f)}</div>
+      <div class="where">${s.where}${histHit ? " · match from earlier in this session" : ""}</div>
+      <div class="actions"><button class="btn" data-a="open">Open</button><button class="btn" data-a="hist">History (${s.hist.length + 1}) ${s.expanded ? "▴" : "▾"}</button><button class="btn" data-a="pop">Pop out</button></div>
+      <div class="hist">${[...s.hist, [s.q, s.a]].map((h, k, all) => `<div class="turn"><span class="tt">${k === all.length - 1 ? "latest" : `#${k + 1}`}</span><div class="tq">${hi(h[0], f)}</div><div class="ta">${hi(h[1], f)}</div></div>`).join("")}</div>`;
+    el.onclick = (e) => {
+      const a = e.target.closest("[data-a]")?.dataset.a;
+      if (a === "hist") { const was = s.expanded; S.forEach((x) => x.expanded = false); s.expanded = !was; sel = i; render(); return; }
+      if (e.target.closest(".turn")) { openS(s, "jumps to that question in its terminal"); return; }
+      openS(s, a === "pop" ? "pops out" : "opens with the keyboard");
+    };
+    box.append(el);
+  });
+  for (const el of box.querySelectorAll('.card')) {
+    const b = before.get(el.dataset.name);
+    if (!b) continue;
+    const a = el.getBoundingClientRect(), dx = b.left - a.left, dy = b.top - a.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+    el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.3,.85,.3,1)' });
+  }
+}
+function openS(s, how) { close(); toast(`${s.name} ${how}`); }
+function open() { document.getElementById("back").dataset.open = ""; sel = 0; S.forEach((x) => x.expanded = false); const f = document.getElementById("filter"); f.value = ""; document.getElementById("cards").innerHTML = ""; render(true); f.focus(); }
+function close() { delete document.getElementById("back").dataset.open; }
+function toast(t) { const e = document.getElementById("toast"); e.textContent = t; e.dataset.on = ""; clearTimeout(toast.h); toast.h = setTimeout(() => delete e.dataset.on, 1800); }
+const cols = () => view === "list" ? 1 : Math.max(1, Math.floor(document.getElementById("cards").clientWidth / 372));
+
+document.getElementById("open").onclick = open;
+document.getElementById("back").onclick = (e) => { if (e.target.id === "back") close(); };
+document.getElementById("filter").oninput = () => { sel = 0; render(); };
+document.querySelectorAll(".seg button").forEach((b) => b.onclick = () => { view = b.dataset.view; document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", x === b)); render(); });
+addEventListener("keydown", (e) => {
+  const isOpen = "open" in document.getElementById("back").dataset;
+  if (e.ctrlKey && e.key.toLowerCase() === "k") { e.preventDefault(); isOpen ? close() : open(); return; }
+  if (!isOpen) return;
+  const n = shown.length;
+  if (e.key === "Escape") { close(); }
+  else if (e.key === "Enter" && n) { openS(shown[sel], "opens with the keyboard"); }
+  else if (e.key === " " && n && document.activeElement.id !== "filter") { e.preventDefault(); const t = shown[sel], was = t.expanded; S.forEach((x) => x.expanded = false); t.expanded = !was; render(); }
+  else if (["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].includes(e.key) && n) {
+    e.preventDefault();
+    const step = { ArrowDown: cols(), ArrowUp: -cols(), ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    sel = Math.max(0, Math.min(n - 1, sel + step)); render();
+  }
+});
+document.getElementById("side").innerHTML = S.filter((s) => s.where === "minimized").map((s) => `<div class="chip"><i style="background:${s.c}"></i>${s.name}</div>`).join("");
+</script>
+</body>
+</html>

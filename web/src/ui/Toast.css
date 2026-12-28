@@ -1,0 +1,10 @@
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 90; pointer-events: none;
+  padding: 8px 16px; border-radius: 8px; font-size: calc(var(--text-scale) * 13px); font-weight: 600; color: var(--bright);
+  background: var(--card); border: 1px solid var(--border); box-shadow: 0 6px 20px color-mix(in srgb, var(--shadow) 45%, transparent);
+  animation: toast-fade 1.5s cubic-bezier(.2, .7, .2, 1) forwards;
+}
+@keyframes toast-fade {
+  0% { opacity: 0; } 14% { opacity: 1; } 84% { opacity: 1; } 100% { opacity: 0; }
+}
+html[data-motion="reduced"] .toast { animation: none; }

@@ -1,0 +1,88 @@
+/* The sideline: chips for every session off the field. A 170 px column on the left, or a 34 px row across the top
+   in a narrow window (the 640 px rule in fieldState.ts). Values from docs/design/prototypes/stage-dock.html. */
+.sideline {
+  flex: none; display: flex; gap: 6px; overflow: auto; scrollbar-width: thin; box-sizing: border-box;
+  transition: width .28s cubic-bezier(.3, .8, .3, 1), height .28s cubic-bezier(.3, .8, .3, 1), margin .28s cubic-bezier(.3, .8, .3, 1),
+    opacity .2s, transform .28s cubic-bezier(.3, .8, .3, 1);
+}
+.sideline[data-dock="left"] { flex-direction: column; width: 170px; }
+.sideline[data-dock="top"] { flex-direction: row; height: 34px; }
+/* Collapsing slides it out of its edge and the field takes the room; the negative margin cancels the stage gap. */
+.sideline[data-dock="left"]:not([data-open]) { width: 0; margin-right: -10px; opacity: 0; transform: translateX(-40px); overflow: hidden; pointer-events: none; }
+.sideline[data-dock="top"]:not([data-open]) { height: 0; margin-bottom: -10px; opacity: 0; transform: translateY(-20px); overflow: hidden; pointer-events: none; }
+html[data-motion="reduced"] .sideline { transition: none; }
+
+.sl-label { flex: none; color: var(--muted); font-size: calc(var(--text-scale) * 11px); text-transform: uppercase; letter-spacing: .06em; padding: 2px 2px 0; white-space: nowrap; }
+.sl-empty { text-transform: none; letter-spacing: 0; }
+.sideline[data-dock="top"] .sl-label:not(.sl-empty) { display: none; }
+.sideline[data-dock="top"] .sl-empty { align-self: center; }
+
+.sl-chip {
+  --glow: var(--warn);
+  flex: none; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 0; border-radius: 7px; cursor: pointer;
+  position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--border); color: var(--text); white-space: nowrap;
+  font: inherit; font-size: calc(var(--text-scale) * 13px); text-align: left;
+}
+.sideline[data-dock="top"] .sl-chip { max-width: 160px; }
+.sl-chip:hover { border-color: var(--muted); color: var(--bright); }
+.sl-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sl-bar { align-self: stretch; width: 6px; flex: none; background: var(--pc); }
+.sl-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sl-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--muted); }
+.sl-dot[data-s="working"] { background: var(--ok); box-shadow: 0 0 6px 1px var(--ok); animation: sl-breathe 1.4s ease-in-out infinite; }
+.sl-dot[data-s="waiting"] { background: var(--warn); }
+.sl-dot[data-s="permission"] { background: var(--err); }
+@keyframes sl-breathe { 50% { opacity: .35; } }
+
+/* Waiting on you: today's tile alert, as a chip. Pulse for the first two minutes, then a steady ring. */
+.sl-chip[data-state="permission"] { --glow: var(--err); }
+.sl-chip[data-alert] { border-color: color-mix(in srgb, var(--glow) 60%, transparent); }
+/* An inside ring on ::after whose opacity pulses (the compositor's job; a box-shadow keyframe repaints every frame). */
+.sl-chip[data-alert="pulse"]::after {
+  content: ""; position: absolute; inset: -1px; pointer-events: none; border-radius: 7px;
+  box-shadow: inset 0 0 0 3px var(--glow); opacity: 0; will-change: opacity; animation: sl-nudge 1.6s ease-in-out infinite;
+}
+.sl-chip[data-alert="glow"] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--glow) 35%, transparent); }
+@keyframes sl-nudge {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.45; }
+}
+html[data-motion="reduced"] .sl-dot, html[data-motion="reduced"] .sl-chip { animation: none; }
+html[data-motion="reduced"] .sl-chip[data-alert="pulse"] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--glow) 35%, transparent); }
+:root[data-motion="reduced"] .sl-chip[data-alert="pulse"]::after { content: none; }
+
+/* The title-bar toggle and its badge. */
+.side-toggle {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 6px; cursor: pointer;
+  font: inherit; font-size: calc(var(--text-scale) * 12px); color: var(--text); background: var(--card); border: 1px solid var(--border);
+}
+.side-toggle:hover { border-color: var(--muted); color: var(--bright); }
+.side-toggle:focus-visible { outline: 2px solid var(--accent); }
+.side-badge {
+  min-width: 16px; padding: 0 5px; border-radius: 999px; background: var(--warn); color: var(--on-warn);
+  font-size: calc(var(--text-scale) * 11px); font-weight: 700; text-align: center; box-sizing: border-box;
+}
+
+/* Your-turn alert style (Settings > Styles): glow = the steady ring from the start; color = only the border color. */
+:root[data-alert="glow"] .sl-chip[data-alert="pulse"]::after, :root[data-alert="color"] .sl-chip[data-alert]::after { content: none; }
+:root[data-alert="glow"] .sl-chip[data-alert="pulse"] { animation: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--glow) 35%, transparent); }
+:root[data-alert="color"] .sl-chip[data-alert] { animation: none; box-shadow: none; border-color: var(--glow); }
+
+/* Sleeping tabs (v1.0.37, docs/design/prototypes/sideline-sleep.html variant C): Active on top, Asleep pinned to the
+   bottom behind a divider; slim 24 px rows without a card, a 3 px color bar, muted text, a moon and the time asleep. */
+.sl-section { display: flex; align-items: center; gap: 6px; user-select: none; }
+.sl-count { margin-left: auto; text-transform: none; letter-spacing: 0; }
+.sl-sleepzone { flex: none; display: flex; gap: 2px; margin-top: auto; }
+.sideline[data-dock="left"] .sl-sleepzone { flex-direction: column; border-top: 1px solid var(--border); padding-top: 8px; }
+.sideline[data-dock="left"] .sl-sleepzone .sl-label { margin-bottom: 4px; }
+.sideline[data-dock="top"] .sl-sleepzone { flex-direction: row; align-items: center; margin-top: 0; margin-left: auto; border-left: 1px solid var(--border); padding-left: 8px; }
+.sl-chip.sl-asleep {
+  height: 24px; border: none; border-radius: 5px; background: transparent; color: var(--muted); gap: 7px; padding-right: 8px;
+  font-size: calc(var(--text-scale) * 12px);
+}
+.sl-chip.sl-asleep:hover { background: var(--card); color: var(--text); }
+.sl-asleep .sl-bar { width: 3px; margin: 5px 0; border-radius: 2px; opacity: .35; }
+.sl-asleep:hover .sl-bar { opacity: .7; }
+.sl-moon { width: 10px; height: 10px; flex: none; color: var(--muted); }
+.sl-age { flex: none; font-size: calc(var(--text-scale) * 11px); color: var(--muted); opacity: .8; }
+.sideline[data-dock="top"] .sl-chip.sl-asleep { max-width: 140px; align-self: center; }

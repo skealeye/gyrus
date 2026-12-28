@@ -1,0 +1,8 @@
+﻿Gyrus — Copyright (c) 2026 skealeye. All rights reserved.
+
+You may install and use this copy of Gyrus on your own computers. You may not copy, share,
+modify or redistribute it without written permission from skealeye. It is provided as is, with no
+warranty of any kind.
+
+Gyrus includes third-party software that is used under its own licenses. They are listed in
+THIRD-PARTY-NOTICES.txt in the install folder.

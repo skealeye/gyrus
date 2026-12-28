@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mainframe — Status and alerts</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mf-pulse{animation:mfPulse 1.6s cubic-bezier(.2,.7,.2,1) infinite alternate}
+@keyframes mfPulse{from{opacity:.25}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.mf-pulse{animation:none}}
+</style>
+</head>
+<body>
+<div style="width: 1600px; height: 1000px; box-sizing: border-box; padding: 44px 48px; display: flex; flex-direction: column; gap: 28px; overflow: hidden; background: #1a1b1e; color: #c1c2c5; font-family: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif; font-size: 12px; line-height: 1.45">
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; color: #e9ecef">Your turn &amp; needs permission</h1>
+    <p style="margin: 0; font-size: 14px; color: #909296">Working and Idle stay quiet. Only the two states that need you get solid color, a glow and motion.</p>
+  </div>
+
+  <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: 28px 32px">
+
+    <!-- States -->
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #909296">The four states at S size</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 18px">
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="position: relative; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: #9775fa1c; border: 1px solid #9775fa99">
+            <div style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 2px">
+              <span style="width: 10px; height: 10px; border-radius: 3px; background: #9775fa"></span>
+              <span style="font-size: 14px; font-weight: 600; color: #e9ecef">roger-bot</span>
+              <span style="display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 600; color: #e9ecef; background: #228be629; border: 1px solid #228be673"><span style="width: 6px; height: 6px; border-radius: 3px; background: #228be6"></span>Working · 2m 14s</span>
+            </div>
+            <div style="height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; background: #141517; border: 1px solid #373a40; font-size: 13px; color: #c1c2c5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Both pass. Running the full suite to make sure nothing else broke.</div>
+          </div>
+          <span style="color: #909296"><b style="color: #c1c2c5">Working</b> · accent-tinted pill, live timer. Line shows Claude's latest message.</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="position: relative; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: #20c9971c; border: 1px solid #20c99799">
+            <div class="mf-pulse" aria-hidden="true" style="position: absolute; inset: -1px; border-radius: 12px; pointer-events: none; box-shadow: 0 0 0 2px #ffc078, 0 0 24px 2px #ffc07873"></div>
+            <div style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 2px">
+              <span style="width: 10px; height: 10px; border-radius: 3px; background: #20c997"></span>
+              <span style="font-size: 14px; font-weight: 600; color: #e9ecef">comfy</span>
+              <span style="display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #101113; background: #ffc078">Your turn · 3m</span>
+            </div>
+            <div style="height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; background: #141517; border: 1px solid #373a40; font-size: 13px; color: #e9ecef; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Should jobs cancelled by a dropped connection be retried, or stay cancelled?</div>
+          </div>
+          <span style="color: #909296"><b style="color: #c1c2c5">Your turn</b> · solid warn pill, glow, pulse. Line shows Claude's question. Timer counts how long you've kept it waiting.</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="position: relative; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: #94d82d1c; border: 1px solid #94d82d99">
+            <div class="mf-pulse" aria-hidden="true" style="position: absolute; inset: -1px; border-radius: 12px; pointer-events: none; box-shadow: 0 0 0 2px #ff8787, 0 0 24px 2px #ff878773"></div>
+            <div style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 2px">
+              <span style="width: 10px; height: 10px; border-radius: 3px; background: #94d82d"></span>
+              <span style="font-size: 14px; font-weight: 600; color: #e9ecef">stockcaller</span>
+              <span style="display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #101113; background: #ff8787">Needs permission</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border-radius: 8px; background: #141517; border: 1px solid #373a40">
+              <span style="flex: 1; min-width: 0; font-size: 13px; color: #e9ecef; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Run <code style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; padding: 1px 5px; border-radius: 4px; background: #25262b">npm run migrate -- --env staging</code>?</span>
+              <button style="height: 28px; padding: 0 14px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: #101113; background: #69db7c; border: 1px solid #69db7c">Yes</button>
+              <button style="height: 28px; padding: 0 14px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: #c1c2c5; background: transparent; border: 1px solid #373a40">No</button>
+            </div>
+          </div>
+          <span style="color: #909296"><b style="color: #c1c2c5">Needs permission</b> · solid err pill, glow, pulse. The request and Yes / No sit right in the strip.</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="position: relative; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: #f065951c; border: 1px solid #f0659599">
+            <div style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 2px">
+              <span style="width: 10px; height: 10px; border-radius: 3px; background: #f06595"></span>
+              <span style="font-size: 14px; font-weight: 600; color: #e9ecef">tcg-labels</span>
+              <span style="display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 600; color: #c1c2c5; background: #9092961f; border: 1px solid #373a40"><span style="width: 6px; height: 6px; border-radius: 3px; background: #909296"></span>Idle · 24m</span>
+            </div>
+            <div style="height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; background: #141517; border: 1px solid #373a40; font-size: 13px; color: #c1c2c5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="color: #909296">Last:</span>&nbsp;The label template now prints 4×6 at 203 dpi.</div>
+          </div>
+          <span style="color: #909296"><b style="color: #c1c2c5">Idle</b> · grey pill with time since the last reply. Your turn becomes Idle only after you dismiss it.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Permission in M/L -->
+    <div style="grid-row: span 2; display: flex; flex-direction: column; gap: 12px; min-height: 0">
+      <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #909296">Permission at M and L size</span>
+      <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 8px; background: #141517; border: 1px solid #373a40; font-size: 14px; line-height: 1.6">
+        <div style="align-self: flex-end; max-width: 85%; padding: 8px 12px; border-radius: 10px 10px 3px 10px; color: #e9ecef; background: #25262b; border: 1px solid #373a40">Apply the new stores table to staging.</div>
+        <p style="margin: 0; color: #c1c2c5">The migration adds <code style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; padding: 1px 5px; border-radius: 4px; background: #25262b">stores.phone_hours</code> and backfills it from the CSV.</p>
+        <div role="alertdialog" aria-label="Permission request" style="display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 8px; background: #ff878714; border: 1px solid #ff8787">
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #e9ecef">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff8787" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"></path><path d="M12 9v4M12 16.5v.01"></path></svg>
+            Claude wants to run a command
+          </div>
+          <code style="display: block; padding: 8px 10px; border-radius: 6px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; color: #e9ecef; background: #141517; border: 1px solid #373a40">npm run migrate -- --env staging</code>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <button style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; font-size: 13px; font-weight: 600; color: #101113; background: #69db7c; border: 1px solid #69db7c"><kbd style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px">1</kbd>Yes</button>
+            <button style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; font-size: 13px; color: #e9ecef; background: #25262b; border: 1px solid #373a40"><kbd style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; color: #909296">2</kbd>Yes, and don't ask again for <code style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px">npm run migrate*</code></button>
+            <button style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; font-size: 13px; color: #e9ecef; background: #25262b; border: 1px solid #373a40"><kbd style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; color: #909296">3</kbd>No, and tell Claude what to do instead</button>
+          </div>
+        </div>
+      </div>
+      <p style="margin: 0; color: #909296">The request sits at the end of the chat, where your eye already is. Number keys answer it when the tile has focus. The tile frame carries the glow; the card itself stays still.</p>
+
+      <span style="margin-top: 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #909296">Outside the window</span>
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 8px; background: #25262b; border: 1px solid #373a40">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <div style="position: relative; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #141517; border: 1px solid #373a40">
+            <svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="2" fill="#228be6"></rect><rect x="10" y="1" width="7" height="7" rx="2" fill="#909296"></rect><rect x="1" y="10" width="7" height="7" rx="2" fill="#909296"></rect><rect x="10" y="10" width="7" height="7" rx="2" fill="#909296"></rect></svg>
+            <span style="position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 9px; font-size: 11px; font-weight: 700; color: #101113; background: #ffc078; border: 2px solid #25262b">2</span>
+          </div>
+          <span style="color: #c1c2c5"><b style="color: #e9ecef">Tray badge</b> counts sessions waiting on you. Warn color; err color if any of them need permission.</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span style="display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 6px 0 10px; border-radius: 6px; font-weight: 600; color: #e9ecef; background: #ffc07824; border: 1px solid #ffc07880; white-space: nowrap"><span style="width: 7px; height: 7px; border-radius: 4px; background: #ffc078"></span>2 waiting<kbd style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; font-weight: 500; padding: 1px 5px; border-radius: 4px; color: #909296; background: #141517; border: 1px solid #373a40">Ctrl+J</kbd></span>
+          <span style="color: #c1c2c5"><b style="color: #e9ecef">Title bar</b> pill jumps to the next waiting session, oldest first.</span>
+        </div>
+        <p style="margin: 0; color: #909296">Optional sound plays once when a session flips to Your turn, never on repeat. The taskbar button flashes only while Mainframe is not focused.</p>
+      </div>
+    </div>
+
+    <!-- Alert styles -->
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #909296">Your-turn alert style · Settings › Styles</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="position: relative; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 10px; border-radius: 12px; background: #20c9971c; border: 1px solid #20c99799">
+            <div class="mf-pulse" aria-hidden="true" style="position: absolute; inset: -1px; border-radius: 12px; pointer-events: none; box-shadow: 0 0 0 2px #ffc078, 0 0 24px 2px #ffc07873"></div>
+            <span style="width: 10px; height: 10px; border-radius: 3px; background: #20c997"></span>
+            <span style="font-size: 14px; font-weight: 600; color: #e9ecef">comfy</span>
+            <span style="display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #101113; background: #ffc078">Your turn</span>
+          </div>
+          <span style="color: #909296"><b style="color: #c1c2c5">Pulse</b> (default) · glow breathes 0.25 → 1 opacity over 1.6 s. Stops after 2 minutes and holds as a steady glow.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="position: relative; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 10px; border-radius: 12px; background: #20c9971c; border: 1px solid #20c99799">
+            <div aria-hidden="true" style="position: absolute; inset: -1px; border-radius: 12px; pointer-events: none; box-shadow: 0 0 0 2px #ffc078, 0 0 24px 2px #ffc07873"></div>
+            <span style="width: 10px; height: 10px; border-radius: 3px; background: #20c997"></span>
+            <span style="font-size: 14px; font-weight: 600; color: #e9ecef">comfy</span>
+            <span style="display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #101113; background: #ffc078">Your turn</span>
+          </div>
+          <span style="color: #909296"><b style="color: #c1c2c5">Steady glow</b> · same 2 px ring and soft halo, no motion.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="position: relative; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 10px; border-radius: 12px; background: #20c9971c; border: 1px solid #ffc078">
+            <span style="width: 10px; height: 10px; border-radius: 3px; background: #20c997"></span>
+            <span style="font-size: 14px; font-weight: 600; color: #e9ecef">comfy</span>
+            <span style="display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #101113; background: #ffc078">Your turn</span>
+          </div>
+          <span style="color: #909296"><b style="color: #c1c2c5">Color only</b> · the frame border swaps to the status color. Calmest, for people who keep many tiles open.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

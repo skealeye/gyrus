@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mainframe — Question history</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4dabf7}a:hover{color:#74c0fc}
+</style>
+</head>
+<body>
+<div style="width: 100%; height: 100vh; min-height: 720px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: #1a1b1e; color: #c1c2c5; font-family: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif; font-size: 12px; line-height: 1.45">
+
+<header style="display: flex; align-items: center; gap: 14px; height: 48px; padding-left: 14px; flex-shrink: 0; background: #141517; border-bottom: 1px solid #373a40">
+  <div style="display: flex; align-items: center; gap: 8px">
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="2" fill="#228be6"></rect><rect x="10" y="1" width="7" height="7" rx="2" fill="#909296"></rect><rect x="1" y="10" width="7" height="7" rx="2" fill="#909296"></rect><rect x="10" y="10" width="7" height="7" rx="2" fill="#909296"></rect></svg>
+    <span style="font-size: 15px; font-weight: 600; color: #e9ecef">Mainframe</span>
+  </div>
+  <div style="flex: 1"></div>
+  <div role="group" aria-label="View" style="display: flex; gap: 2px; padding: 2px; border-radius: 7px; background: #1a1b1e; border: 1px solid #373a40">
+    <button aria-pressed="true" style="height: 24px; padding: 0 10px; border-radius: 5px; cursor: pointer; font: inherit; font-weight: 600; color: #e9ecef; background: #228be62e; border: 1px solid #228be6">Tiles</button>
+    <button aria-pressed="false" style="height: 24px; padding: 0 10px; border-radius: 5px; cursor: pointer; font: inherit; color: #909296; background: transparent; border: 1px solid transparent">List</button>
+  </div>
+  <button style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: #101113; background: #228be6; border: 1px solid #228be6"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New session</button>
+  <div style="display: flex; align-self: stretch">
+    <button aria-label="Minimize" style="width: 46px; border: 0; background: transparent; color: #909296; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+    <button aria-label="Maximize" style="width: 46px; border: 0; background: transparent; color: #909296; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg></button>
+    <button aria-label="Close" style="width: 46px; border: 0; background: transparent; color: #909296; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+  </div>
+</header>
+
+<div style="flex: 1; min-height: 0; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; overflow: auto">
+
+  <section aria-label="comfy session with question history" style="flex: 999 1 760px; min-width: 0; min-height: 560px; display: flex; flex-direction: column; gap: 6px; padding: 6px; box-sizing: border-box; border-radius: 12px; background: #20c9971c; border: 1px solid #20c99799">
+    <div style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 2px">
+      <span style="width: 10px; height: 10px; border-radius: 3px; background: #20c997"></span>
+      <h2 style="margin: 0; font-size: 14px; font-weight: 600; color: #e9ecef">comfy</h2>
+      <span style="display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 600; color: #c1c2c5; background: #9092961f; border: 1px solid #373a40"><span style="width: 6px; height: 6px; border-radius: 3px; background: #909296"></span>Idle · 6m</span>
+      <span style="flex: 1"></span>
+      <button aria-pressed="true" style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: #e9ecef; background: #228be62e; border: 1px solid #228be6"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>History<kbd style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; font-weight: 500; padding: 0 4px; border-radius: 3px; color: #909296; background: #141517; border: 1px solid #373a40">Ctrl+H</kbd></button>
+      <div role="group" aria-label="Tile size" style="display: flex; gap: 2px; padding: 2px; border-radius: 6px; background: #141517; border: 1px solid #373a40">
+        <button style="width: 22px; height: 22px; padding: 0; border-radius: 4px; font: inherit; font-size: 11px; font-weight: 600; color: #909296; background: transparent; border: 1px solid transparent">S</button>
+        <button aria-pressed="true" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; font: inherit; font-size: 11px; font-weight: 600; color: #e9ecef; background: #228be62e; border: 1px solid #228be6">M</button>
+        <button style="width: 22px; height: 22px; padding: 0; border-radius: 4px; font: inherit; font-size: 11px; font-weight: 600; color: #909296; background: transparent; border: 1px solid transparent">L</button>
+      </div>
+    </div>
+
+    <div style="flex: 1; min-height: 0; display: flex; gap: 6px">
+      <!-- Chat, jumped to entry 3 -->
+      <div style="flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; border-radius: 8px; background: #141517; border: 1px solid #373a40">
+        <div role="log" aria-label="Conversation" style="flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 18px 22px; font-size: 14px; line-height: 1.65">
+          <p style="margin: 0; color: #909296">…the bar shows an indeterminate state for jobs that report no steps.</p>
+          <div style="display: flex; flex-direction: column; gap: 12px; padding: 14px; margin: 0 -14px; border-radius: 8px; background: #228be61a; border: 1px solid #228be680">
+            <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #4dabf7">Question 3 of 8 · 6:41 PM</span>
+            <div style="align-self: flex-end; max-width: 80%; padding: 9px 14px; border-radius: 10px 10px 3px 10px; color: #e9ecef; background: #25262b; border: 1px solid #373a40">Nice. Can it also show the preview image as it denoises?</div>
+            <button style="align-self: flex-start; padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; font-size: 12px; color: #909296">· 3 tool calls hidden</button>
+            <p style="margin: 0; color: #e9ecef">Yes. ComfyUI already sends latent previews when the server runs with <code style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; padding: 1px 5px; border-radius: 4px; background: #25262b">--preview-method auto</code>. Each queue row now shows a 64 px thumbnail that updates with every preview frame, and falls back to the progress bar when previews are off.</p>
+          </div>
+          <div style="align-self: flex-end; max-width: 80%; padding: 9px 14px; border-radius: 10px 10px 3px 10px; color: #c1c2c5; background: #25262b; border: 1px solid #373a40">Make the thumbnail clickable to open the full preview.</div>
+          <p style="margin: 0; color: #909296">Done. Clicking opens it in the image viewer at…</p>
+        </div>
+        <button style="position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; cursor: pointer; font: inherit; font-weight: 600; color: #e9ecef; background: #25262b; border: 1px solid #373a40; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45)">Back to latest<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M6 13l6 6 6-6"></path></svg></button>
+      </div>
+
+      <!-- History panel -->
+      <aside aria-label="Question history" style="flex: 0 1 340px; min-width: 0; display: flex; flex-direction: column; border-radius: 8px; background: #25262b; border: 1px solid #373a40">
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 10px; border-bottom: 1px solid #373a40">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #909296">You asked · 8</span>
+            <button aria-label="Close history" style="width: 24px; height: 24px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 5px; cursor: pointer; color: #909296; background: transparent; border: 1px solid #373a40"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border-radius: 6px; background: #141517; border: 1px solid #373a40; color: #909296">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+            <input aria-label="Filter questions" placeholder="Filter questions" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; color: #e9ecef">
+          </div>
+        </div>
+        <ol style="flex: 1; min-height: 0; overflow: auto; list-style: none; margin: 0; padding: 6px; display: flex; flex-direction: column; gap: 2px">
+          <li><button style="width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid transparent"><span style="display: flex; gap: 8px; width: 100%"><span style="flex: 1; min-width: 0; color: #e9ecef; font-weight: 600">Set up the queue panel with a cancel button per job</span><span style="color: #909296; white-space: nowrap">6:02 PM</span></span><span style="color: #909296">Added the panel and per-row cancel; wired to /interrupt.</span></button></li>
+          <li><button style="width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid transparent"><span style="display: flex; gap: 8px; width: 100%"><span style="flex: 1; min-width: 0; color: #e9ecef; font-weight: 600">The queue panel feels dead while a job runs. Can it show progress?</span><span style="color: #909296; white-space: nowrap">6:28 PM</span></span><span style="color: #909296">Progress bar from websocket progress events; indeterminate fallback.</span></button></li>
+          <li><button aria-current="true" style="width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: #228be62e; border: 1px solid #228be6"><span style="display: flex; gap: 8px; width: 100%"><span style="flex: 1; min-width: 0; color: #e9ecef; font-weight: 600">Can it also show the preview image as it denoises?</span><span style="color: #909296; white-space: nowrap">6:41 PM</span></span><span style="color: #c1c2c5">64 px live thumbnail per row; needs --preview-method auto.</span></button></li>
+          <li><button style="width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid transparent"><span style="display: flex; gap: 8px; width: 100%"><span style="flex: 1; min-width: 0; color: #e9ecef; font-weight: 600">Make the thumbnail clickable to open the full preview</span><span style="color: #909296; white-space: nowrap">6:47 PM</span></span><span style="color: #909296">Opens in the image viewer at full size.</span></button></li>
+          <li><button style="width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid transparent"><span style="display: flex; gap: 8px; width: 100%"><span style="flex: 1; min-width: 0; color: #e9ecef; font-weight: 600">Why does the prompt-enhance button freeze the UI?</span><span style="color: #909296; white-space: nowrap">6:55 PM</span></span><span style="color: #909296">It ran on the UI thread; moved to a worker with a spinner.</span></button></li>
+          <li><button style="width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid transparent"><span style="display: flex; gap: 8px; width: 100%"><span style="flex: 1; min-width: 0; color: #e9ecef; font-weight: 600">Run the tests and fix failures</span><span style="color: #909296; white-space: nowrap">7:04 PM</span></span><span style="color: #909296">2 failures fixed (stale fixture, timezone). All 64 pass.</span></button></li>
+          <li><button style="width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid transparent"><span style="display: flex; gap: 8px; width: 100%"><span style="flex: 1; min-width: 0; color: #e9ecef; font-weight: 600">Commit with a clear message</span><span style="color: #909296; white-space: nowrap">7:06 PM</span></span><span style="color: #909296">Committed “Queue: live previews and progress”.</span></button></li>
+          <li><button style="width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid transparent"><span style="display: flex; gap: 8px; width: 100%"><span style="flex: 1; min-width: 0; color: #e9ecef; font-weight: 600">Why does the queue stall when I cancel a job mid-sampling?</span><span style="color: #909296; white-space: nowrap">7:15 PM</span></span><span style="color: #909296">Lock never released on cancel; fixed in a finally block. Asked about retries.</span></button></li>
+        </ol>
+      </aside>
+    </div>
+  </section>
+
+  <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 12px; opacity: 0.85">
+    <div style="display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: #9775fa1c; border: 1px solid #9775fa99">
+      <div style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 2px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #9775fa"></span><span style="font-size: 14px; font-weight: 600; color: #e9ecef">roger-bot</span><span style="display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 600; color: #e9ecef; background: #228be629; border: 1px solid #228be673"><span style="width: 6px; height: 6px; border-radius: 3px; background: #228be6"></span>Working</span></div>
+      <div style="height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; background: #141517; border: 1px solid #373a40; font-size: 13px; color: #c1c2c5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Running the full suite to make sure nothing else broke.</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: #3bc9db1c; border: 1px solid #3bc9db99">
+      <div style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 2px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #3bc9db"></span><span style="font-size: 14px; font-weight: 600; color: #e9ecef">mainframe</span><span style="display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 600; color: #e9ecef; background: #228be629; border: 1px solid #228be673"><span style="width: 6px; height: 6px; border-radius: 3px; background: #228be6"></span>Working</span></div>
+      <div style="height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; background: #141517; border: 1px solid #373a40; font-size: 13px; color: #c1c2c5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Giving the right-click menu swatches the same chip style.</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: #f065951c; border: 1px solid #f0659599">
+      <div style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 2px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #f06595"></span><span style="font-size: 14px; font-weight: 600; color: #e9ecef">tcg-labels</span><span style="display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 600; color: #c1c2c5; background: #9092961f; border: 1px solid #373a40"><span style="width: 6px; height: 6px; border-radius: 3px; background: #909296"></span>Idle · 31m</span></div>
+      <div style="height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; background: #141517; border: 1px solid #373a40; font-size: 13px; color: #c1c2c5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="color: #909296">Last:</span>&nbsp;The label template now prints 4×6 at 203 dpi.</div>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</html>

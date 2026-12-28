@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mainframe — Agents</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4dabf7}a:hover{color:#74c0fc}
+</style>
+</helmet>
+<div style="width: 100%; height: 100vh; min-height: 720px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: #1a1b1e; color: #c1c2c5; font-family: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif; font-size: 12px; line-height: 1.45">
+
+<header style="display: flex; align-items: center; gap: 14px; height: 48px; padding-left: 14px; flex-shrink: 0; background: #141517; border-bottom: 1px solid #373a40">
+  <div style="display: flex; align-items: center; gap: 8px">
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="2" fill="#228be6"></rect><rect x="10" y="1" width="7" height="7" rx="2" fill="#909296"></rect><rect x="1" y="10" width="7" height="7" rx="2" fill="#909296"></rect><rect x="10" y="10" width="7" height="7" rx="2" fill="#909296"></rect></svg>
+    <span style="font-size: 15px; font-weight: 600; color: #e9ecef">Mainframe</span>
+  </div>
+  <div style="flex: 1"></div>
+  <button aria-pressed="true" style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: #e9ecef; background: #228be62e; border: 1px solid #228be6"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="2"></circle><circle cx="18" cy="12" r="2"></circle><circle cx="18" cy="19" r="2"></circle><path d="M6 8v8a3 3 0 0 0 3 3h7M6 12h10"></path></svg>Agents<span style="padding: 0 6px; border-radius: 8px; font-size: 11px; color: #101113; background: #228be6">4</span></button>
+  <div role="group" aria-label="View" style="display: flex; gap: 2px; padding: 2px; border-radius: 7px; background: #1a1b1e; border: 1px solid #373a40">
+    <button aria-pressed="true" style="height: 24px; padding: 0 10px; border-radius: 5px; cursor: pointer; font: inherit; font-weight: 600; color: #e9ecef; background: #228be62e; border: 1px solid #228be6">Tiles</button>
+    <button aria-pressed="false" style="height: 24px; padding: 0 10px; border-radius: 5px; cursor: pointer; font: inherit; color: #909296; background: transparent; border: 1px solid transparent">List</button>
+  </div>
+  <button style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: #101113; background: #228be6; border: 1px solid #228be6"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New session</button>
+  <div style="display: flex; align-self: stretch">
+    <button aria-label="Minimize" style="width: 46px; border: 0; background: transparent; color: #909296; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+    <button aria-label="Maximize" style="width: 46px; border: 0; background: transparent; color: #909296; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg></button>
+    <button aria-label="Close" style="width: 46px; border: 0; background: transparent; color: #909296; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+  </div>
+</header>
+
+<div style="flex: 1; min-height: 0; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; overflow: auto">
+
+  <!-- Tile with agent tree -->
+  <section aria-label="roger-bot, working" style="flex: 999 1 640px; min-width: 0; min-height: 560px; display: flex; flex-direction: column; gap: 6px; padding: 6px; box-sizing: border-box; border-radius: 12px; background: #9775fa1c; border: 1px solid #9775fa99">
+    <div style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 2px">
+      <span style="width: 10px; height: 10px; border-radius: 3px; background: #9775fa"></span>
+      <h2 style="margin: 0; font-size: 14px; font-weight: 600; color: #e9ecef">roger-bot</h2>
+      <span style="display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 600; color: #e9ecef; background: #228be629; border: 1px solid #228be673"><span style="width: 6px; height: 6px; border-radius: 3px; background: #228be6"></span>Working · 2m 14s</span>
+      <span style="flex: 1"></span>
+      <div role="group" aria-label="Tile size" style="display: flex; gap: 2px; padding: 2px; border-radius: 6px; background: #141517; border: 1px solid #373a40">
+        <button style="width: 22px; height: 22px; padding: 0; border-radius: 4px; font: inherit; font-size: 11px; font-weight: 600; color: #909296; background: transparent; border: 1px solid transparent">S</button>
+        <button style="width: 22px; height: 22px; padding: 0; border-radius: 4px; font: inherit; font-size: 11px; font-weight: 600; color: #909296; background: transparent; border: 1px solid transparent">M</button>
+        <button aria-pressed="true" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; font: inherit; font-size: 11px; font-weight: 600; color: #e9ecef; background: #228be62e; border: 1px solid #228be6">L</button>
+      </div>
+    </div>
+
+    <div role="log" aria-label="Terminal" style="flex: 1; min-height: 120px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; padding: 12px 14px; border-radius: 8px; background: #141517; border: 1px solid #373a40; font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace; font-size: 12px; line-height: 1.6; white-space: pre-wrap">
+      <div><span style="color: #228be6">›</span> <span style="color: #e9ecef">add a /weather command that replies in the thread</span></div>
+      <div><span style="color: #e9ecef">●</span> I'll send an Explore agent to map the command system first.</div>
+      <div><span style="color: #e9ecef">●</span> Handler and test written. Handing the full test run to test-runner.</div>
+      <div style="color: #909296">  ⎿ <span style="color: #228be6">test-runner</span> running · 1m 08s</div>
+    </div>
+
+    <!-- Agent tree -->
+    <div style="display: flex; flex-direction: column; border-radius: 8px; background: #25262b; border: 1px solid #373a40">
+      <button aria-expanded="true" style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 0; border-bottom: 1px solid #373a40; cursor: pointer; text-align: left; font: inherit; color: #e9ecef; background: transparent">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #909296">Agents · 3</span>
+        <span style="color: #909296">1 running · 1 done · 1 queued</span>
+        <span style="flex: 1"></span>
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #909296">Background · 2</span>
+      </button>
+
+      <div style="display: flex; flex-wrap: wrap">
+        <ul role="tree" aria-label="roger-bot agents" style="flex: 1 1 380px; min-width: 0; list-style: none; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 2px">
+          <li role="treeitem" aria-selected="true" style="display: flex; flex-direction: column">
+            <button style="display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: #228be62e; border: 1px solid #228be6">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#69db7c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+              <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><b style="color: #e9ecef; font-weight: 600">Explore</b> <span style="color: #c1c2c5">Find where commands register</span></span>
+              <span style="color: #909296; font-variant-numeric: tabular-nums; white-space: nowrap">done · 42s · 18.2k</span>
+            </button>
+          </li>
+          <li role="treeitem" aria-expanded="true" style="display: flex; flex-direction: column; gap: 2px">
+            <button style="display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid transparent">
+              <span style="width: 8px; height: 8px; margin-left: 2px; border-radius: 4px; background: #228be6; box-shadow: 0 0 0 3px #228be633"></span>
+              <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><b style="color: #e9ecef; font-weight: 600">test-runner</b> <span style="color: #c1c2c5">Run the suite and summarize failures</span></span>
+              <span style="color: #909296; font-variant-numeric: tabular-nums; white-space: nowrap">running · 1m 08s · 6.1k</span>
+            </button>
+            <ul role="group" style="list-style: none; margin: 0 0 0 14px; padding: 0 0 0 10px; border-left: 1px solid #373a40">
+              <li role="treeitem">
+                <button style="width: 100%; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid transparent">
+                  <span style="width: 8px; height: 8px; margin-left: 2px; border-radius: 4px; background: #228be6"></span>
+                  <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><b style="color: #e9ecef; font-weight: 600">Explore</b> <span style="color: #c1c2c5">Find flaky tests in test/</span></span>
+                  <span style="color: #909296; font-variant-numeric: tabular-nums; white-space: nowrap">running · 22s · 2.3k</span>
+                </button>
+              </li>
+            </ul>
+          </li>
+          <li role="treeitem">
+            <button style="width: 100%; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid transparent">
+              <span style="width: 8px; height: 8px; margin-left: 2px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid #909296"></span>
+              <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><b style="color: #e9ecef; font-weight: 600">code-reviewer</b> <span style="color: #c1c2c5">Review weather.ts before commit</span></span>
+              <span style="color: #909296; white-space: nowrap">queued</span>
+            </button>
+          </li>
+
+          <li style="margin-top: 8px; padding: 8px 8px 4px; border-top: 1px solid #373a40; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #909296">Background tasks</li>
+          <li style="display: grid; grid-template-columns: 14px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 4px 8px">
+            <span style="width: 8px; height: 8px; margin-left: 2px; border-radius: 4px; background: #69db7c"></span>
+            <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'JetBrains Mono', Consolas, monospace; color: #e9ecef">npm run dev</span>
+            <span style="color: #909296; white-space: nowrap">listening on :5173 · 12m</span>
+            <button style="height: 24px; padding: 0 8px; border-radius: 5px; cursor: pointer; font: inherit; color: #c1c2c5; background: #141517; border: 1px solid #373a40">Stop</button>
+          </li>
+          <li style="display: grid; grid-template-columns: 14px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 4px 8px">
+            <span style="width: 8px; height: 8px; margin-left: 2px; border-radius: 4px; background: #228be6"></span>
+            <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'JetBrains Mono', Consolas, monospace; color: #e9ecef">npm test</span>
+            <span style="color: #909296; white-space: nowrap">38 of 112 · 14s</span>
+            <button style="height: 24px; padding: 0 8px; border-radius: 5px; cursor: pointer; font: inherit; color: #c1c2c5; background: #141517; border: 1px solid #373a40">Stop</button>
+          </li>
+        </ul>
+
+        <!-- Agent detail -->
+        <div aria-label="Explore agent detail" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-left: 1px solid #373a40">
+          <div style="display: flex; align-items: baseline; gap: 8px">
+            <b style="font-size: 13px; font-weight: 600; color: #e9ecef">Explore</b>
+            <span style="color: #909296">Haiku · 42s · 18.2k tokens</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #909296">Read · 4</span>
+            <span style="font-family: 'JetBrains Mono', Consolas, monospace; color: #c1c2c5; line-height: 1.6">src/commands/index.ts<br>src/bot.ts<br>src/commands/ping.ts<br>test/ping.test.ts</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #909296">Ran · 1</span>
+            <span style="font-family: 'JetBrains Mono', Consolas, monospace; color: #c1c2c5">grep -rn "registerCommand" src</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #909296">Returned</span>
+            <p style="margin: 0; padding: 8px 10px; border-radius: 6px; font-size: 13px; line-height: 1.55; color: #e9ecef; background: #141517; border: 1px solid #373a40">Commands register in src/commands/index.ts through registerCommand(name, handler). bot.ts imports that file once at startup. ping.ts is the simplest example to copy.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 6px; padding: 8px; border-radius: 8px; background: #25262b; border: 1px solid #373a40">
+      <textarea aria-label="Message roger-bot" rows="1" placeholder="Message roger-bot…" style="flex: 1; min-width: 0; height: 38px; box-sizing: border-box; resize: none; padding: 10px 12px; border-radius: 6px; outline: 0; font: inherit; font-size: 13px; color: #e9ecef; background: #141517; border: 1px solid #373a40"></textarea>
+      <button style="display: flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: #c1c2c5; background: transparent; border: 1px solid #373a40"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"></rect></svg>Cancel</button>
+      <button style="display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: #101113; background: #69db7c; border: 1px solid #69db7c">Send</button>
+    </div>
+  </section>
+
+  <!-- All-sessions panel -->
+  <aside aria-label="All agents" style="flex: 1 1 460px; min-width: 0; max-width: 100%; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #25262b; border: 1px solid #373a40">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #373a40">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #e9ecef">All agents</h2>
+      <span style="flex: 1"></span>
+      <button aria-label="Close panel" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; color: #909296; background: transparent; border: 1px solid #373a40"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    </div>
+    <div role="tablist" aria-label="Agent lists" style="display: flex; gap: 2px; margin: 10px 14px 0; padding: 2px; border-radius: 7px; background: #141517; border: 1px solid #373a40">
+      <button role="tab" aria-selected="true" style="flex: 1; height: 26px; border-radius: 5px; cursor: pointer; font: inherit; font-weight: 600; color: #e9ecef; background: #228be62e; border: 1px solid #228be6">Running · 4</button>
+      <button role="tab" aria-selected="false" style="flex: 1; height: 26px; border-radius: 5px; cursor: pointer; font: inherit; color: #909296; background: transparent; border: 1px solid transparent">Finished · 7</button>
+      <button role="tab" aria-selected="false" style="flex: 1; height: 26px; border-radius: 5px; cursor: pointer; font: inherit; color: #909296; background: transparent; border: 1px solid transparent">Library · 5</button>
+    </div>
+
+    <div style="flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 14px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; gap: 8px; padding: 0 4px 2px"><span style="width: 9px; height: 9px; border-radius: 3px; background: #9775fa"></span><b style="color: #e9ecef; font-weight: 600">roger-bot</b><span style="color: #909296">2 running</span></div>
+        <div style="display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 6px; background: #141517; border: 1px solid #373a40"><span style="width: 8px; height: 8px; border-radius: 4px; background: #228be6"></span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><b style="color: #e9ecef; font-weight: 600">test-runner</b> <span style="color: #c1c2c5">Run the suite and summarize failures</span></span><span style="color: #909296; white-space: nowrap">1m 08s · 6.1k</span></div>
+        <div style="display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-left: 16px; padding: 7px 8px; border-radius: 6px; background: #141517; border: 1px solid #373a40"><span style="width: 8px; height: 8px; border-radius: 4px; background: #228be6"></span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><b style="color: #e9ecef; font-weight: 600">Explore</b> <span style="color: #c1c2c5">Find flaky tests in test/</span></span><span style="color: #909296; white-space: nowrap">22s · 2.3k</span></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; gap: 8px; padding: 0 4px 2px"><span style="width: 9px; height: 9px; border-radius: 3px; background: #3bc9db"></span><b style="color: #e9ecef; font-weight: 600">mainframe</b><span style="color: #909296">1 running</span></div>
+        <div style="display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 6px; background: #141517; border: 1px solid #373a40"><span style="width: 8px; height: 8px; border-radius: 4px; background: #228be6"></span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><b style="color: #e9ecef; font-weight: 600">ui-polisher</b> <span style="color: #c1c2c5">Give the context menu swatches the chip style</span></span><span style="color: #909296; white-space: nowrap">3m 40s · 22.4k</span></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; gap: 8px; padding: 0 4px 2px"><span style="width: 9px; height: 9px; border-radius: 3px; background: #94d82d"></span><b style="color: #e9ecef; font-weight: 600">stockcaller</b><span style="color: #ff8787">1 paused</span></div>
+        <div style="display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 6px; background: #ff878714; border: 1px solid #ff878780"><span style="width: 8px; height: 8px; border-radius: 4px; background: #ff8787"></span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><b style="color: #e9ecef; font-weight: 600">migration-planner</b> <span style="color: #c1c2c5">Waiting on your permission to run the migration</span></span><button style="height: 24px; padding: 0 8px; border-radius: 5px; cursor: pointer; font: inherit; font-weight: 600; color: #101113; background: #ff8787; border: 1px solid #ff8787">Open</button></div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid #373a40">
+        <span style="padding: 0 4px 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #909296">Background tasks · 3</span>
+        <div style="display: grid; grid-template-columns: 9px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 8px"><span style="width: 9px; height: 9px; border-radius: 3px; background: #20c997"></span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'JetBrains Mono', Consolas, monospace; color: #e9ecef">python main.py --listen</span><span style="color: #909296">:8188 · 2h 10m</span></div>
+        <div style="display: grid; grid-template-columns: 9px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 8px"><span style="width: 9px; height: 9px; border-radius: 3px; background: #9775fa"></span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'JetBrains Mono', Consolas, monospace; color: #e9ecef">npm run dev</span><span style="color: #909296">:5173 · 12m</span></div>
+        <div style="display: grid; grid-template-columns: 9px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 8px"><span style="width: 9px; height: 9px; border-radius: 3px; background: #9775fa"></span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'JetBrains Mono', Consolas, monospace; color: #e9ecef">npm test</span><span style="color: #909296">38 of 112 · 14s</span></div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid #373a40">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #909296">Agent library</span>
+          <button style="padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; color: #4dabf7">+ New agent</button>
+        </div>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 8px 10px; border-radius: 6px; background: #141517; border: 1px solid #373a40"><b style="color: #e9ecef; font-weight: 600">code-reviewer</b><span style="color: #909296">Sonnet · user</span><span style="grid-column: span 2; color: #c1c2c5">Reviews a diff for bugs, risky changes and missing tests.</span></div>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 8px 10px; border-radius: 6px; background: #141517; border: 1px solid #373a40"><b style="color: #e9ecef; font-weight: 600">test-runner</b><span style="color: #909296">Haiku · user</span><span style="grid-column: span 2; color: #c1c2c5">Runs the suite, reruns failures once, reports what's really broken.</span></div>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 8px 10px; border-radius: 6px; background: #141517; border: 1px solid #373a40"><b style="color: #e9ecef; font-weight: 600">migration-planner</b><span style="color: #909296">Opus · stockcaller</span><span style="grid-column: span 2; color: #c1c2c5">Plans schema changes and writes reversible migrations.</span></div>
+      </div>
+    </div>
+  </aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

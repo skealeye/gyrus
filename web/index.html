@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/icon-32.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gyrus</title>
+    <!-- The last look from the cache, applied before the first paint (the module bundle runs too late for that).
+         Mirrors bootVars (theme/settings.ts), bootStyles (settings/styles.ts) and applyMotion (ui/motion.ts). -->
+    <script id="boot-look">
+      (function () {
+        var root = document.documentElement;
+        try {
+          var vars = JSON.parse(localStorage.getItem("gyrus.themeVars") || "null");
+          if (vars && typeof vars === "object") {
+            for (var k in vars) {
+              if (k.indexOf("--") === 0 && typeof vars[k] === "string") root.style.setProperty(k, vars[k]);
+            }
+          }
+        } catch (e) {}
+        try {
+          var allowed = { "data-frame": ["thick", "thin", "strip"], "data-corners": ["rounded", "square"],
+            "data-density": ["compact", "roomy"], "data-alert": ["pulse", "glow", "color"] };
+          var styles = JSON.parse(localStorage.getItem("gyrus.styles") || "null");
+          if (styles && typeof styles === "object") {
+            for (var a in styles) {
+              if (allowed.hasOwnProperty(a) && allowed[a].indexOf(styles[a]) >= 0) root.setAttribute(a, styles[a]);
+            }
+          }
+        } catch (e) {}
+        try {
+          var pref = null;
+          try { pref = localStorage.getItem("gyrus.motion"); } catch (e) {}
+          var reduced = pref === "reduced" ||
+            (pref === "system" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+          root.dataset.motion = reduced ? "reduced" : "on";
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

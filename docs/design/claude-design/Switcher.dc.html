@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mainframe — Quick switcher</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mf-blink{animation:mfBlink 1.1s steps(2,start) infinite}
+@keyframes mfBlink{to{visibility:hidden}}
+@media (prefers-reduced-motion: reduce){.mf-blink{animation:none}}
+</style>
+</helmet>
+<div style="width: 100%; height: 100vh; min-height: 720px; box-sizing: border-box; position: relative; display: flex; flex-direction: column; overflow: hidden; background: #1a1b1e; color: #c1c2c5; font-family: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif; font-size: 12px; line-height: 1.45">
+
+  <!-- App behind (simplified) -->
+  <div aria-hidden="true" style="height: 48px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding-left: 14px; background: #141517; border-bottom: 1px solid #373a40">
+    <svg width="18" height="18" viewBox="0 0 18 18"><rect x="1" y="1" width="7" height="7" rx="2" fill="#228be6"></rect><rect x="10" y="1" width="7" height="7" rx="2" fill="#909296"></rect><rect x="1" y="10" width="7" height="7" rx="2" fill="#909296"></rect><rect x="10" y="10" width="7" height="7" rx="2" fill="#909296"></rect></svg>
+    <span style="font-size: 15px; font-weight: 600; color: #e9ecef">Mainframe</span>
+  </div>
+  <div aria-hidden="true" style="flex: 1; min-height: 0; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px">
+    <div style="flex: 1.3 1 520px; border-radius: 12px; background: #9775fa1c; border: 1px solid #9775fa99"></div>
+    <div style="flex: 1 1 400px; border-radius: 12px; background: #20c9971c; border: 1px solid #20c99799; box-shadow: 0 0 0 2px #ffc078"></div>
+    <div style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 12px">
+      <div style="height: 92px; border-radius: 12px; background: #94d82d1c; border: 1px solid #94d82d99; box-shadow: 0 0 0 2px #ff8787"></div>
+      <div style="height: 92px; border-radius: 12px; background: #f065951c; border: 1px solid #f0659599"></div>
+      <div style="flex: 1; border-radius: 12px; background: #3bc9db1c; border: 1px solid #3bc9db99"></div>
+    </div>
+  </div>
+
+  <!-- Scrim -->
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(8, 9, 10, 0.62)"></div>
+
+  <!-- Palette -->
+  <div role="dialog" aria-label="Quick switcher" style="position: absolute; top: 110px; left: 50%; transform: translateX(-50%); width: min(640px, calc(100% - 32px)); display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #25262b; border: 1px solid #373a40; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55)">
+    <div style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 14px; border-bottom: 1px solid #373a40">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#909296" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <label for="qs" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Jump to a session or project</label>
+      <span style="flex: 1; display: flex; align-items: center; font-size: 16px; color: #e9ecef"><input id="qs" value="sup" style="width: 34px; padding: 0; border: 0; outline: 0; background: transparent; font: inherit; color: #e9ecef"><span class="mf-blink" style="width: 2px; height: 20px; background: #228be6"></span></span>
+      <kbd style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; padding: 1px 5px; border-radius: 4px; color: #909296; background: #141517; border: 1px solid #373a40">Esc</kbd>
+    </div>
+
+    <div role="listbox" aria-label="Results" style="display: flex; flex-direction: column; padding: 6px">
+      <span style="padding: 8px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #909296">Open sessions</span>
+      <button role="option" aria-selected="true" style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: #228be62e; border: 1px solid #228be6">
+        <span style="width: 10px; height: 10px; border-radius: 3px; background: #20c997"></span>
+        <span style="font-size: 14px; color: #e9ecef"><b style="font-weight: 700; color: #ffffff; text-decoration: underline; text-underline-offset: 3px">sup</b>ercomfy</span>
+        <span style="display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 9px; font-size: 11px; font-weight: 700; color: #101113; background: #ffc078">Your turn</span>
+        <span style="flex: 1"></span>
+        <span style="color: #909296">Jump to tile</span>
+        <kbd style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; padding: 1px 5px; border-radius: 4px; color: #909296; background: #141517; border: 1px solid #373a40">Ctrl+2</kbd>
+      </button>
+
+      <span style="padding: 12px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #909296">Recent projects</span>
+      <button role="option" aria-selected="false" style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid transparent">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#909296" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+        <span style="font-size: 14px; color: #e9ecef"><b style="font-weight: 700; color: #ffffff; text-decoration: underline; text-underline-offset: 3px">sup</b>ercomfy-nodes</span>
+        <span style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; color: #909296">D:\Projects\comfy-nodes</span>
+        <span style="flex: 1"></span>
+        <span style="color: #909296">2 days ago</span>
+      </button>
+      <button role="option" aria-selected="false" style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid transparent">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#909296" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+        <span style="font-size: 14px; color: #e9ecef"><b style="font-weight: 700; color: #ffffff; text-decoration: underline; text-underline-offset: 3px">s</b>lot-<b style="font-weight: 700; color: #ffffff; text-decoration: underline; text-underline-offset: 3px">up</b>dater</span>
+        <span style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; color: #909296">D:\Tools\slot-updater</span>
+        <span style="flex: 1"></span>
+        <span style="color: #909296">last week</span>
+      </button>
+
+      <span style="padding: 12px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #909296">Actions</span>
+      <button role="option" aria-selected="false" style="display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid transparent">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#909296" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <span style="font-size: 13px; color: #e9ecef">Search all session history for “sup”</span>
+        <span style="flex: 1"></span>
+        <kbd style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; padding: 1px 5px; border-radius: 4px; color: #909296; background: #141517; border: 1px solid #373a40">Ctrl+Shift+F</kbd>
+      </button>
+      <button role="option" aria-selected="false" style="display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid transparent">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#909296" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        <span style="font-size: 13px; color: #e9ecef">New session in a folder…</span>
+        <span style="flex: 1"></span>
+        <kbd style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; padding: 1px 5px; border-radius: 4px; color: #909296; background: #141517; border: 1px solid #373a40">Ctrl+N</kbd>
+      </button>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 16px; padding: 10px 14px; border-top: 1px solid #373a40; color: #909296">
+      <span><kbd style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; padding: 1px 4px; border-radius: 3px; background: #141517; border: 1px solid #373a40">↑↓</kbd> move</span>
+      <span><kbd style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; padding: 1px 4px; border-radius: 3px; background: #141517; border: 1px solid #373a40">Enter</kbd> jump or open</span>
+      <span><kbd style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; padding: 1px 4px; border-radius: 3px; background: #141517; border: 1px solid #373a40">Ctrl+Enter</kbd> open in full screen</span>
+      <span style="flex: 1"></span>
+      <span>Waiting sessions sort first</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

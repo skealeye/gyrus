@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>ClaudeHub mockup — markup</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0e0f13;color:#d8dbe2;font:13px/1.4 Segoe UI,system-ui,sans-serif}
+  /* ---------- toolbar ---------- */
+  #tb{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;background:#202330;border-bottom:1px solid #333845}
+  #tb .grp{display:flex;gap:4px;align-items:center;padding-right:8px;margin-right:4px;border-right:1px solid #333845}
+  #tb button{background:#2a2e3a;color:#d8dbe2;border:1px solid #3a3f4d;border-radius:5px;padding:4px 9px;font-size:12px;cursor:pointer}
+  #tb button:hover{background:#343947}
+  #tb button.on{background:#d97757;border-color:#d97757;color:#fff}
+  .sw{width:20px;height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+  .sw.on{border-color:#fff}
+  #tb label{font-size:11px;color:#9aa1ad}
+  #msg{font-size:12px;color:#3fb96f;margin-left:6px}
+  .hint{font-size:11px;color:#7d8491}
+  /* ---------- stage ---------- */
+  #wrap{padding:0;overflow:auto}
+  #stage{position:relative;width:max-content;min-width:100%;padding:160px 260px 260px;background:repeating-linear-gradient(0deg,transparent 0 39px,#16181e 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,#16181e 39px 40px)}
+  #stage>.hub{width:1180px}
+  #ov{position:absolute;inset:0;width:100%;height:100%;z-index:20}
+  #ov.pass{pointer-events:none}
+  #ov text{font:600 14px Segoe UI,sans-serif;paint-order:stroke;stroke:#0e0f13;stroke-width:4px}
+  #ov .sel{stroke-dasharray:6 4}
+  #noteBox{position:absolute;z-index:30;display:none}
+  #noteBox input{width:240px;padding:5px 8px;border-radius:5px;border:2px solid #d97757;background:#111;color:#fff;font-size:13px}
+  /* ---------- mockup ---------- */
+  .hub{background:#14161b;border-radius:8px;overflow:hidden;border:1px solid #2a2e37}
+  .top{display:flex;align-items:center;gap:14px;padding:8px 12px;background:#1b1e25;border-bottom:1px solid #2a2e37}
+  .brand{font-weight:600;color:#fff}
+  .lim{display:flex;align-items:center;gap:6px;font-size:12px;color:#9aa1ad}
+  .bar{width:80px;height:6px;background:#2a2e37;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#d97757}
+  .sp{flex:1}
+  .sat{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#2a2e37;border:1px solid #3a3f4d;font-size:12px;filter:grayscale(1);opacity:.55;cursor:pointer}
+  .sat.on{background:#23402e;border-color:#3fb96f;filter:none;opacity:1}
+  .pdot{width:10px;height:10px;border-radius:3px;background:var(--pc,#555)}
+  .c{border-top:3px solid var(--pc,#2a2e37)!important}
+  .inrow{display:flex;align-items:center;gap:8px;border-top:1px solid #2a2e37;background:#15171c;padding:8px 10px}
+  .inrow .in{flex:1;background:#1f2229;border:1px solid #343947;border-radius:6px;padding:7px 10px;color:#7d8491}
+  .send{background:#d97757;color:#fff;border:none;border-radius:6px;padding:7px 12px;font-size:12px}
+  .cancel{background:#3a2326;color:#ff8a82;border:1px solid #5a2f33;border-radius:6px;padding:6px 11px;font-size:12px}
+  .ctx{position:absolute;left:62px;top:30px;z-index:5;background:#262a34;border:1px solid #3a3f4d;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:4px;min-width:210px;font-size:12px}
+  .ci{padding:5px 9px;border-radius:4px;display:flex;align-items:center;gap:8px}.ci:first-child{background:#343947}
+  .sws{display:inline-flex;gap:4px;margin-left:auto}.sws i{width:12px;height:12px;border-radius:3px;display:block}
+  .btn{background:#2a2e37;border:none;color:#d8dbe2;padding:3px 9px;border-radius:4px;font-size:12px}
+  .seg{display:inline-flex;border:1px solid #333845;border-radius:4px;overflow:hidden}
+  .seg span{padding:1px 7px;font-size:11px;color:#9aa1ad}.seg span.on{background:#d97757;color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:118px;gap:10px;padding:12px}
+  .c{background:#1b1e25;border:1px solid #2a2e37;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+  .L{grid-column:span 4;grid-row:span 3}.M{grid-column:span 2;grid-row:span 2}.S{grid-column:span 2;grid-row:span 1}
+  .c.wait{border-color:#e8b339;box-shadow:0 0 0 2px rgba(232,179,57,.35)}
+  .c.block{border-color:#e5534b;box-shadow:0 0 0 2px rgba(229,83,75,.35)}
+  .hd{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#20232b;border-bottom:1px solid #2a2e37}
+  .grip{color:#5b6170;letter-spacing:-2px}
+  .hd b{color:#fff;font-size:12px}
+  .pill{font-size:10px;padding:1px 6px;border-radius:9px}
+  .p-work{background:#1f3550;color:#7cb7ff}.p-wait{background:#4a3a14;color:#f2c75c}.p-block{background:#4d1f1d;color:#ff8a82}.p-idle{background:#2a2e37;color:#9aa1ad}
+  .ctl{display:flex;gap:6px;align-items:center;padding:7px 10px;border-top:1px solid #22252d;background:#15171c}
+  select{background:#23262e;color:#d8dbe2;border:1px solid #333845;border-radius:5px;font-size:11px;padding:2px 5px;min-height:21px}
+  .t{flex:1;background:#0c0d10;font:11.5px/1.45 Consolas,monospace;color:#b9c0cc;padding:8px 10px;overflow:hidden}
+  .u{color:#fff}.u::before{content:"> ";color:#d97757}
+  .tool{color:#7cb7ff}.dim{color:#666d7a}.ok{color:#3fb96f}.warn{color:#f2c75c}
+  .in{border-top:1px solid #2a2e37;background:#0c0d10;padding:5px 10px;font:11.5px Consolas,monospace;color:#666d7a}
+  .rz{position:absolute;right:2px;bottom:1px;color:#5b6170;font-size:11px}
+  .mini{padding:6px 8px;font-size:11px;color:#9aa1ad}.mini em{color:#d8dbe2;font-style:normal}
+  .empty{border:1px dashed #333845;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#5b6170;grid-column:span 2}
+
+  /* v7: project-colored tile frame; chat + input sit inside it as separate panels */
+  .c{background:color-mix(in srgb,var(--pc,#2a2e37) 26%,#16181d);border:2px solid color-mix(in srgb,var(--pc,#2a2e37) 70%,#16181d)!important;padding:0 7px 7px;border-radius:10px}
+  .c.wait{box-shadow:0 0 0 3px rgba(232,179,57,.55)}
+  .c.block{box-shadow:0 0 0 3px rgba(229,83,75,.6)}
+  .hd{background:transparent;border-bottom:none;padding:6px 2px}
+  .t{border-radius:7px;margin-bottom:7px;border:1px solid rgba(0,0,0,.35)}
+  .ctl{border-radius:7px 7px 0 0;border:1px solid rgba(0,0,0,.35);border-bottom:none}
+  .inrow{border-radius:0 0 7px 7px;border:1px solid rgba(0,0,0,.35);border-top:1px solid #2a2e37}
+  .c > .inrow:nth-of-type(1){border-radius:7px}
+  .mini{background:#0c0d10;border-radius:7px;padding:7px 9px;border:1px solid rgba(0,0,0,.35)}
+  .rz{right:4px;bottom:2px;color:rgba(255,255,255,.35)}
+
+  /* v8: header buttons sit on dark chips so they read on any project color */
+  .hd .seg{background:#15171c;border-color:#343947}
+  .hd .seg span{color:#b9c0cc;padding:2px 8px}
+  .hd .seg span.on{color:#fff}
+  .hd .btn{background:#15171c;border:1px solid #343947;color:#d8dbe2}
+  .hd .sat{background:#15171c;border-color:#343947;opacity:1;filter:grayscale(1) brightness(1.3)}
+  .hd .sat.on{background:#1d3626;border-color:#3fb96f;filter:none}
+
+  /* v9: header buttons on near-black chips */
+  .hd .seg,.hd .btn,.hd .sat{background:#0b0c0f;border:1px solid #000;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+  .hd .seg span{color:#c9ced8}
+  .hd .sat.on{background:#0f2418;border-color:#3fb96f}
+
+  /* v10: header chips match the controls-row grey; green Send */
+  .hd .seg,.hd .btn,.hd .sat{background:#15171c;border:1px solid #0b0c0f;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+  .hd .sat.on{background:#15171c;border-color:#3fb96f}
+  .send{background:#2f9e5b}
+
+  /* v11: S/M/L content, pop-out and full-screen views */
+  .grid{grid-auto-flow:dense}
+  .t.qa .u{margin-top:2px}
+  .t.qa .a{color:#d8dbe2;margin:3px 0 10px;font-family:"Segoe UI",system-ui,sans-serif;font-size:12.5px;line-height:1.5}
+  .t.qa .hid{color:#5b6170;font-size:10.5px;margin:-6px 0 8px}
+  .t{overflow:auto}
+  .mini .last{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hd .btn,.hd .seg span{cursor:pointer}
+  .hd b[contenteditable=true]{outline:1px solid #d97757;border-radius:3px;padding:0 3px}
+  .ctx{display:none}.ctx.open{display:block}
+  .ctx .ci{cursor:pointer}.ctx .ci:first-child{background:none}.ctx .ci:hover{background:#343947}
+  .sws i{cursor:pointer}
+  .pop-bg{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(8,9,12,.45);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+  .pop-bg.open{display:flex}
+  .pop-win{width:min(1050px,82vw);height:78vh;display:flex}
+  .pop-win .c{flex:1;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+  .pop-hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font-size:12px;color:#c9ced8;background:rgba(0,0,0,.55);padding:4px 12px;border-radius:12px}
+  .fs{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;background:#0c0d10}
+  .fs.open{display:flex}
+  .fs-bar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#15171c;border-bottom:1px solid #2a2e37;font-size:12px}
+  .fs-bar b{color:#fff}
+  .fs .t{flex:1;border:none;border-radius:0;margin:0;padding:14px 18px;font-size:13px}
+  .fs .inrow{border-radius:0}
+  .ctx{z-index:35}
+  .pop-bg{z-index:60}.fs{z-index:65}
+  .hd{flex-wrap:nowrap;min-width:0}
+  .hd b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .hd .pill{white-space:nowrap;flex-shrink:0}
+  .hd .btn{padding:2px 6px}
+  .hd .seg span{padding:2px 6px}
+</style>
+</head>
+<body>
+
+<div id="tb">
+  <div class="grp">
+    <button data-tool="interact" title="Click through to the mockup (no drawing)">🖱 Interact</button>
+    <button data-tool="select" title="Select / move a shape (Del to remove)">↖ Select</button>
+    <button data-tool="rect">▭ Box</button>
+    <button data-tool="ellipse">◯ Circle</button>
+    <button data-tool="arrow">➜ Arrow</button>
+    <button data-tool="pen">✎ Pen</button>
+    <button data-tool="text">T Note</button>
+  </div>
+  <div class="grp" id="colors"></div>
+  <div class="grp">
+    <label>Width</label><input id="width" type="range" min="2" max="10" value="3" style="width:70px">
+  </div>
+  <div class="grp">
+    <button id="undo" title="Ctrl+Z">↶ Undo</button>
+    <button id="redo" title="Ctrl+Y">↷ Redo</button>
+    <button id="clear">🗑 Clear</button>
+  </div>
+  <button id="send" style="background:#2f6f45;border-color:#3fb96f">📨 Send to Claude</button>
+  <button id="dl">⬇ Download</button>
+  <span id="msg"></span>
+  <span class="sp" style="flex:1"></span>
+  <span class="hint">After drawing a box/circle/arrow, type a comment and press Enter (Esc to skip). Double-click a shape to edit its comment.</span>
+</div>
+
+<div id="wrap">
+<div id="stage">
+
+  <div class="hub" data-name="hub">
+    <div class="top" data-name="top bar">
+      <span class="brand" data-name="app name">ClaudeHub</span>
+      <span class="lim" data-name="5-hour limit">5-hr <span class="bar"><i style="width:62%"></i></span> 62% · 3:40 PM</span>
+      <span class="lim" data-name="weekly limit">Weekly <span class="bar"><i style="width:38%"></i></span> 38% · Mon 9 AM</span>
+      <span class="sp"></span>
+      <span class="lim" data-name="remote count" id="remoteCount">🛰 2 remote</span>
+      <button class="btn" data-name="view switcher">Tiles ▾</button>
+      <button class="btn" data-name="new session button">+ New</button>
+    </div>
+    <div class="grid" id="grid" data-name="tile grid"></div>
+  </div>
+
+  <div class="ctx" id="ctx" data-name="right-click menu on tile header">
+    <div class="ci" data-act="rename">✎ Rename…</div>
+    <div class="ci">Project color <span class="sws" id="sws"></span></div>
+    <div class="ci">📂 Open folder</div>
+    <div class="ci" style="color:#ff8a82">✕ Close session</div>
+  </div>
+
+  <div class="pop-bg" id="popBg" data-name="pop-out view"><div class="pop-win" id="popWin"></div><div class="pop-hint">Click outside or press Esc to close</div></div>
+  <div class="fs" id="fsView" data-name="full-screen view"></div>
+
+  <svg id="ov" xmlns="http://www.w3.org/2000/svg">
+    <defs></defs>
+    <g id="shapes"></g>
+  </svg>
+  <div id="noteBox"><input id="noteIn" placeholder="Comment… (Enter to save, Esc to skip)"></div>
+</div>
+</div>
+
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const COLORS = ['#ff4d4f','#ffb020','#3fb96f','#4da3ff','#c77dff','#ffffff'];
+  const ov = document.getElementById('ov'), g = document.getElementById('shapes'), defs = ov.querySelector('defs');
+  const stage = document.getElementById('stage'), noteBox = document.getElementById('noteBox'), noteIn = document.getElementById('noteIn');
+  const msg = document.getElementById('msg');
+  const KEY = 'claudehub-markup-v12';
+
+  let tool = 'rect', color = COLORS[0], width = 3;
+  let shapes = [], undoStack = [], redoStack = [];
+  let drawing = null, selected = null, dragOff = null, noteTarget = null, nextId = 1;
+
+  // ---------- toolbar ----------
+  const colorsEl = document.getElementById('colors');
+  COLORS.forEach((c, i) => {
+    const s = document.createElement('span'); s.className = 'sw' + (i === 0 ? ' on' : ''); s.style.background = c;
+    s.onclick = () => { color = c; colorsEl.querySelectorAll('.sw').forEach(x => x.classList.remove('on')); s.classList.add('on');
+      if (selected) { snapshot(); selected.color = c; render(); save(); } };
+    colorsEl.appendChild(s);
+  });
+  document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+  function setTool(t){
+    tool = t; document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
+    ov.classList.toggle('pass', t === 'interact');
+    ov.style.cursor = t === 'select' ? 'default' : t === 'text' ? 'text' : 'crosshair';
+    if (t !== 'select') { selected = null; render(); }
+  }
+  document.getElementById('width').oninput = e => { width = +e.target.value; if (selected) { selected.w = width; render(); save(); } };
+  document.getElementById('undo').onclick = undo;
+  document.getElementById('redo').onclick = redo;
+  document.getElementById('clear').onclick = () => { if (!shapes.length) return; snapshot(); shapes = []; selected = null; render(); save(); flash('Cleared (Undo brings it back)'); };
+  document.getElementById('send').onclick = sendToClaude;
+  document.getElementById('dl').onclick = download;
+
+  // ---------- history ----------
+  function snapshot(){ undoStack.push(JSON.stringify(shapes)); if (undoStack.length > 200) undoStack.shift(); redoStack = []; }
+  function undo(){ if (!undoStack.length) return; redoStack.push(JSON.stringify(shapes)); shapes = JSON.parse(undoStack.pop()); selected = null; render(); save(); }
+  function redo(){ if (!redoStack.length) return; undoStack.push(JSON.stringify(shapes)); shapes = JSON.parse(redoStack.pop()); selected = null; render(); save(); }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(shapes)); } catch(e){} }
+  function load(){ try { shapes = JSON.parse(localStorage.getItem(KEY) || '[]'); nextId = shapes.reduce((m, s) => Math.max(m, s.id), 0) + 1; } catch(e){ shapes = []; } }
+
+  // ---------- geometry ----------
+  function pt(e){ const r = ov.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function bbox(s){
+    if (s.type === 'pen') { const xs = s.pts.map(p => p[0]), ys = s.pts.map(p => p[1]);
+      return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; }
+    if (s.type === 'text') return { x: s.x1, y: s.y1 - 16, w: Math.max(40, (s.note || '').length * 8), h: 20 };
+    return { x: Math.min(s.x1, s.x2), y: Math.min(s.y1, s.y2), w: Math.abs(s.x2 - s.x1), h: Math.abs(s.y2 - s.y1) };
+  }
+  function move(s, dx, dy){
+    if (s.type === 'pen') s.pts = s.pts.map(p => [p[0] + dx, p[1] + dy]);
+    else { s.x1 += dx; s.y1 += dy; if (s.x2 != null) { s.x2 += dx; s.y2 += dy; } }
+  }
+  function marker(c){
+    const id = 'ah' + c.replace('#', '');
+    if (!defs.querySelector('#' + id)) {
+      const m = document.createElementNS(NS, 'marker');
+      m.setAttribute('id', id); m.setAttribute('viewBox', '0 0 10 10'); m.setAttribute('refX', '8'); m.setAttribute('refY', '5');
+      m.setAttribute('markerWidth', '6'); m.setAttribute('markerHeight', '6'); m.setAttribute('orient', 'auto-start-reverse');
+      const p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M0,0 L10,5 L0,10 z'); p.setAttribute('fill', c);
+      m.appendChild(p); defs.appendChild(m);
+    }
+    return 'url(#' + id + ')';
+  }
+
+  // ---------- render ----------
+  function el(name, attrs){ const n = document.createElementNS(NS, name); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; }
+  function render(){
+    g.innerHTML = '';
+    shapes.forEach((s, i) => {
+      const common = { stroke: s.color, 'stroke-width': s.w, fill: 'none', 'data-id': s.id, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+      let n;
+      const b = bbox(s);
+      if (s.type === 'rect') n = el('rect', { ...common, x: b.x, y: b.y, width: b.w, height: b.h, rx: 6 });
+      else if (s.type === 'ellipse') n = el('ellipse', { ...common, cx: b.x + b.w / 2, cy: b.y + b.h / 2, rx: b.w / 2, ry: b.h / 2 });
+      else if (s.type === 'arrow') n = el('line', { ...common, x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, 'marker-end': marker(s.color) });
+      else if (s.type === 'pen') n = el('polyline', { ...common, points: s.pts.map(p => p.join(',')).join(' ') });
+      if (n) {
+        if (selected && selected.id === s.id) n.classList.add('sel');
+        // fat invisible hit area so thin strokes are easy to grab
+        const hit = n.cloneNode(); hit.setAttribute('stroke', 'transparent'); hit.setAttribute('stroke-width', Math.max(14, s.w + 10)); hit.removeAttribute('marker-end');
+        if (s.type === 'rect' || s.type === 'ellipse') hit.setAttribute('fill', 'transparent');
+        g.appendChild(n); g.appendChild(hit);
+      }
+      // number badge + note label
+      const lx = s.type === 'text' ? s.x1 : (s.type === 'arrow' ? s.x2 + 6 : b.x), ly = s.type === 'text' ? s.y1 : (s.type === 'arrow' ? s.y2 - 6 : b.y - 8);
+      const label = (s.type === 'text' ? '' : '#' + (i + 1) + ' ') + (s.note || '');
+      if (label.trim()) {
+        const t = el('text', { x: lx, y: Math.max(14, ly), fill: s.color, 'data-id': s.id });
+        t.textContent = label;
+        if (selected && selected.id === s.id) t.setAttribute('text-decoration', 'underline');
+        g.appendChild(t);
+      }
+    });
+  }
+
+  // ---------- note editing ----------
+  function openNote(s){
+    noteTarget = s; const b = bbox(s);
+    noteBox.style.left = Math.min(b.x, stage.clientWidth - 260) + 'px';
+    noteBox.style.top = (s.type === 'arrow' ? s.y2 + 8 : b.y + b.h + 8) + 'px';
+    noteBox.style.display = 'block'; noteIn.value = s.note || ''; setTimeout(() => noteIn.focus(), 0);
+  }
+  function closeNote(commit){
+    if (!noteTarget) return;
+    if (commit) { snapshot(); noteTarget.note = noteIn.value.trim(); }
+    if (noteTarget.type === 'text' && !noteTarget.note) shapes = shapes.filter(x => x !== noteTarget);
+    noteTarget = null; noteBox.style.display = 'none'; render(); save();
+  }
+  noteIn.addEventListener('keydown', e => { if (e.key === 'Enter') closeNote(true); if (e.key === 'Escape') closeNote(false); e.stopPropagation(); });
+  noteIn.addEventListener('blur', () => closeNote(true));
+
+  // ---------- pointer ----------
+  function hitShape(e){ const id = e.target.getAttribute && e.target.getAttribute('data-id'); return id ? shapes.find(s => s.id == id) : null; }
+  ov.addEventListener('pointerdown', e => {
+    if (noteTarget) { closeNote(true); return; }
+    const p = pt(e);
+    if (tool === 'select') {
+      selected = hitShape(e); render();
+      if (selected) { snapshot(); dragOff = p; ov.setPointerCapture(e.pointerId); }
+      return;
+    }
+    if (tool === 'text') {
+      const s = { id: nextId++, type: 'text', x1: p.x, y1: p.y, color, w: width, note: '' };
+      shapes.push(s); render(); openNote(s); return;
+    }
+    ov.setPointerCapture(e.pointerId);
+    drawing = { id: nextId++, type: tool, color, w: width, note: '', x1: p.x, y1: p.y, x2: p.x, y2: p.y, pts: tool === 'pen' ? [[p.x, p.y]] : undefined };
+    shapes.push(drawing);
+  });
+  ov.addEventListener('pointermove', e => {
+    const p = pt(e);
+    if (drawing) {
+      if (drawing.type === 'pen') drawing.pts.push([Math.round(p.x), Math.round(p.y)]);
+      else { drawing.x2 = p.x; drawing.y2 = p.y; if (e.shiftKey && drawing.type !== 'arrow') { const d = Math.max(Math.abs(p.x - drawing.x1), Math.abs(p.y - drawing.y1)); drawing.x2 = drawing.x1 + Math.sign(p.x - drawing.x1 || 1) * d; drawing.y2 = drawing.y1 + Math.sign(p.y - drawing.y1 || 1) * d; } }
+      render();
+    } else if (dragOff && selected) { move(selected, p.x - dragOff.x, p.y - dragOff.y); dragOff = p; render(); }
+  });
+  ov.addEventListener('pointerup', () => {
+    if (drawing) {
+      const b = bbox(drawing), tiny = drawing.type === 'pen' ? drawing.pts.length < 3 : (b.w < 6 && b.h < 6);
+      if (tiny) shapes.pop();
+      else { undoStack.push(JSON.stringify(shapes.slice(0, -1))); redoStack = []; if (drawing.type !== 'pen') openNote(drawing); }
+      drawing = null; render(); save();
+    }
+    if (dragOff) { dragOff = null; save(); }
+  });
+  ov.addEventListener('dblclick', e => { const s = hitShape(e); if (s) openNote(s); });
+
+  document.addEventListener('keydown', e => {
+    if (e.target === noteIn || e.target.isContentEditable || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && selected) { snapshot(); shapes = shapes.filter(s => s !== selected); selected = null; render(); save(); }
+    else if (!e.ctrlKey && !e.metaKey) {
+      const map = { i: 'interact', v: 'select', r: 'rect', b: 'rect', o: 'ellipse', c: 'ellipse', a: 'arrow', p: 'pen', t: 'text' };
+      if (map[e.key.toLowerCase()]) setTool(map[e.key.toLowerCase()]);
+    }
+  });
+
+  // ---------- export ----------
+  // For each shape, list which named parts of the mockup it covers, so Claude knows what you pointed at.
+  function targetsFor(s){
+    const r = ov.getBoundingClientRect(), b = bbox(s);
+    const probes = s.type === 'arrow' ? [[s.x2, s.y2]] : [[b.x + b.w / 2, b.y + b.h / 2], [b.x + 4, b.y + 4], [b.x + b.w - 4, b.y + b.h - 4]];
+    const names = new Set();
+    ov.style.pointerEvents = 'none';
+    probes.forEach(([x, y]) => {
+      let n = document.elementFromPoint(r.left + x, r.top + y);
+      while (n && n !== stage) { if (n.dataset && n.dataset.name) { names.add(n.dataset.name); break; } n = n.parentElement; }
+    });
+    ov.style.pointerEvents = '';
+    return [...names];
+  }
+  function exportData(){
+    const W = ov.clientWidth, H = ov.clientHeight;
+    return shapes.map((s, i) => {
+      const b = bbox(s);
+      return { n: i + 1, type: s.type === 'ellipse' ? 'circle' : s.type === 'rect' ? 'box' : s.type, color: s.color, note: s.note || '',
+        points_at: targetsFor(s),
+        box_pct: { x: +(b.x / W * 100).toFixed(1), y: +(b.y / H * 100).toFixed(1), w: +(b.w / W * 100).toFixed(1), h: +(b.h / H * 100).toFixed(1) } };
+    });
+  }
+  function sendToClaude(){
+    const data = exportData();
+    if (window.brainstorm && window.brainstorm.send) {
+      window.brainstorm.send({ type: 'markup', choice: 'markup', shapes: data });
+      flash('Sent ' + data.length + ' mark(s). Tell Claude in the terminal you\'re done.');
+    } else {
+      navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(data, null, 2));
+      flash('Not connected — copied to clipboard instead. Paste it to Claude.');
+    }
+  }
+  function download(){
+    // Self-contained copy of this page with your marks baked in.
+    save();
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll('script[src]').forEach(n => n.remove());
+    clone.querySelector('#shapes').innerHTML = '';
+    const pre = clone.querySelector('script:not([src])');
+    if (pre) pre.textContent = 'localStorage.setItem(' + JSON.stringify(KEY) + ',' + JSON.stringify(JSON.stringify(shapes)) + ');\n' + pre.textContent;
+    const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'claudehub-markup.html'; a.click();
+    flash('Downloaded claudehub-markup.html');
+  }
+  function flash(t){ msg.textContent = t; clearTimeout(flash.t); flash.t = setTimeout(() => msg.textContent = '', 5000); }
+
+  load(); render(); setTool('interact');
+  window.addEventListener('resize', render);
+})();
+</script>
+
+<script id="app">
+(function(){
+  const TILES = [
+    { name:'OldApp', color:'#4da3ff', size:'L', status:'work', remote:true, model:'Opus 5.5', think:'max', verbose:'on', stats:'1.2M tok · 21% of 5-hr',
+      last:'Running pytest…',
+      full:`<div class="u">the tray icon flickers when usage refreshes, fix it</div><br>
+● I'll look at how the tray icon gets redrawn.<br>
+<span class="tool">● Read</span>(app/ui/tray.py) <span class="dim">⎿ 214 lines</span><br>
+The icon is rebuilt from scratch on every 5s tick, even when nothing changed. I'll cache it and only swap when the value changes.<br>
+<span class="tool">● Edit</span>(app/ui/tray.py) <span class="dim">⎿ Updated 12 lines</span><br>
+<span class="tool">● Bash</span>(pytest -q) <span class="dim">⎿</span> <span class="ok">1624 passed</span><br>
+<span class="dim">✻ Thinking…</span>`,
+      qa:[['the tray icon flickers when usage refreshes, fix it','The icon is rebuilt from scratch on every 5s tick, even when nothing changed. I\'ll cache it and only swap when the value changes.',3]] },
+    { name:'CrossLister', color:'#3fb96f', size:'M', status:'wait', remote:true, model:'Sonnet 5.5', think:'high', verbose:'off', stats:'412k tok · 8% of 5-hr',
+      last:'Added 3 retries with backoff. Want me to run the tests?',
+      full:`<div class="u">why does the eBay upload fail sometimes?</div><br>
+<span class="tool">● Grep</span>("429", api/) <span class="dim">⎿ 2 matches</span><br>
+<span class="tool">● Read</span>(api/ebay.py) <span class="dim">⎿ 310 lines</span><br>
+eBay returns 429 when you list more than 5 items a second. The upload doesn't retry, so those items are silently dropped.<br><br>
+<div class="u">add retry to the eBay upload</div><br>
+<span class="tool">● Edit</span>(api/ebay.py) <span class="dim">⎿ Updated 18 lines</span><br>
+Added 3 retries with backoff. Want me to run the tests?`,
+      qa:[['why does the eBay upload fail sometimes?','eBay returns 429 when you list more than 5 items a second. The upload doesn\'t retry, so those items are silently dropped.',2],
+          ['add retry to the eBay upload','Added 3 retries with backoff. Want me to run the tests?',1]] },
+    { name:'PokemonInvestments', color:'#ffb020', size:'S', status:'block', remote:false, model:'Sonnet 5.5', think:'medium', verbose:'off', stats:'96k tok · 2% of 5-hr',
+      perm:'Allow Bash(pip install prophet)?', last:'Allow Bash(pip install prophet)?',
+      full:`<div class="u">refresh SV price seeds</div><br>
+<span class="tool">● Read</span>(app/forecasting/prophet_model.py) <span class="dim">⎿ 88 lines</span><br>
+Prophet isn't installed, so the 5–10 year forecast falls back to linear. I'll install it.<br><br>
+<span class="warn">● Bash(pip install prophet)</span><br>
+<span class="warn">  Allow this command?  ❯ 1. Yes   2. Yes, don't ask again   3. No</span>`,
+      qa:[['refresh SV price seeds','Prophet isn\'t installed, so the 5–10 year forecast falls back to linear. I\'ll install it.',1]] },
+    { name:'strip-club-gdd', color:'#c77dff', size:'S', status:'idle', idle:'2h', remote:false, model:'Opus 5.5', think:'high', verbose:'off', stats:'230k tok · —',
+      last:'Sprint 3 written to docs/sprints.md',
+      full:`<div class="u">draft sprint 3 tasks</div><br>
+<span class="tool">● Write</span>(docs/sprints.md) <span class="dim">⎿ 64 lines</span><br>
+Sprint 3 written to docs/sprints.md: 9 tasks, focused on the bar-crawl loop and the first two venues.`,
+      qa:[['draft sprint 3 tasks','Sprint 3 written to docs/sprints.md: 9 tasks, focused on the bar-crawl loop and the first two venues.',1]] }
+  ];
+  const PILL = { work:['p-work','Working…'], wait:['p-wait','Your turn'], block:['p-block','Permission'], idle:['p-idle','Idle'] };
+  const SWATCHES = ['#ff4d4f','#ffb020','#3fb96f','#4da3ff','#c77dff','#9aa1ad'];
+  const grid = document.getElementById('grid'), popBg = document.getElementById('popBg'), popWin = document.getElementById('popWin'),
+        fsView = document.getElementById('fsView'), ctx = document.getElementById('ctx');
+  let ctxTile = null;
+
+  const pill = t => { const [c, l] = PILL[t.status]; return `<span class="pill ${c}">${l}${t.status === 'idle' ? ' ' + t.idle : ''}</span>`; };
+  const ctl = t => `<div class="ctl" data-name="model / thinking / verbosity dropdowns">
+      <select><option>${t.model}</option><option>Opus 5.5</option><option>Sonnet 5.5</option><option>Haiku 5.5</option></select>
+      <select><option>Thinking: ${t.think}</option><option>Thinking: low</option><option>Thinking: medium</option><option>Thinking: high</option><option>Thinking: max</option></select>
+      <select><option>Verbose: ${t.verbose}</option><option>Verbose: on</option><option>Verbose: off</option></select>
+      <span class="sp"></span><span style="font-size:10px;color:#7d8491" data-name="tile stats">${t.stats}</span></div>`;
+  const input = t => `<div class="inrow" data-name="message input"><span class="in">&gt; type a message… <span class="dim">(Enter sends, Shift+Enter new line)</span></span>
+      <button class="send" data-name="send button">Send ↵</button>${t.status === 'work' ? '<button class="cancel" data-name="cancel button">■ Cancel</button>' : ''}</div>`;
+  const qa = t => t.qa.map(([q, a, n]) => `<div class="u">${q}</div><div class="hid">· ${n} tool call${n > 1 ? 's' : ''} hidden</div><div class="a">${a}</div>`).join('');
+  const header = (t, i, opts = {}) => `<div class="hd" data-name="${t.name} tile header" data-i="${i}"><span class="grip">⋮⋮</span><span class="pdot"></span>
+      <b data-name="tile name (right-click to rename)">${t.name}</b>${pill(t)}<span class="sp"></span>
+      <span class="sat ${t.remote ? 'on' : ''}" data-act="remote" data-name="remote toggle (this project)" title="Remote ${t.remote ? 'ON' : 'OFF'}">🛰</span>
+      ${opts.noSize ? '' : `<span class="seg" data-name="S/M/L size buttons">${['S','M','L'].map(s => `<span data-act="size" data-size="${s}" class="${t.size === s ? 'on' : ''}">${s}</span>`).join('')}</span>`}
+      <span class="btn" data-act="pop" title="Pop out" data-name="pop-out button">⧉</span>
+      <span class="btn" data-act="fs" title="Full screen" data-name="full-screen button">⛶</span>
+      ${opts.close ? '<span class="btn" data-act="closepop" title="Close">✕</span>' : ''}</div>`;
+
+  function body(t){
+    if (t.size === 'S') {
+      if (t.status === 'block') return `<div class="mini" data-name="S: one-line status"><span class="warn">${t.perm}</span> &nbsp;<span class="btn">Yes</span> <span class="btn">No</span></div>`;
+      return `<div class="mini" data-name="S: one-line status"><span class="last">${t.status === 'wait' ? '<span class="warn">Claude:</span> ' : 'Last: '}<em>${t.last}</em></span></div>`;
+    }
+    if (t.size === 'M') return `<div class="t qa" data-name="M: your questions + Claude's replies only">${qa(t)}</div>${input(t)}`;
+    return `<div class="t" data-name="L: full terminal">${t.full}</div>${ctl(t)}${input(t)}`;
+  }
+  function render(){
+    grid.innerHTML = TILES.map((t, i) => `<div class="c ${t.size} ${t.status === 'wait' ? 'wait' : t.status === 'block' ? 'block' : ''}" style="--pc:${t.color}"
+        data-name="${t.name} tile (${t.size})">${header(t, i)}${body(t)}${t.size === 'S' ? '' : '<span class="rz">◢</span>'}</div>`).join('')
+      + '<div class="empty" data-name="empty slot">+ drop a tile here</div>';
+    grid.querySelectorAll('.t').forEach(el => el.scrollTop = el.scrollHeight);
+    document.getElementById('remoteCount').textContent = '🛰 ' + TILES.filter(t => t.remote).length + ' remote';
+  }
+  function openPop(i){
+    const t = TILES[i];
+    popWin.innerHTML = `<div class="c L" style="--pc:${t.color}">${header(t, i, { noSize: true, close: true })}<div class="t" data-name="pop-out terminal">${t.full}</div>${ctl(t)}${input(t)}</div>`;
+    popBg.classList.add('open');
+  }
+  function openFs(i){
+    const t = TILES[i];
+    fsView.innerHTML = `<div class="fs-bar" data-i="${i}"><span class="pdot" style="--pc:${t.color}"></span><b>${t.name}</b>${pill(t)}<span class="sp"></span>
+        <select><option>${t.model}</option></select><select><option>Thinking: ${t.think}</option></select><select><option>Verbose: ${t.verbose}</option></select>
+        <span class="btn" data-act="exitfs" title="Esc">Exit full screen (Esc)</span></div>
+      <div class="t" data-name="full-screen terminal">${t.full}</div>${input(t)}`;
+    popBg.classList.remove('open');
+    fsView.classList.add('open');
+  }
+  const closeAll = () => { popBg.classList.remove('open'); fsView.classList.remove('open'); ctx.classList.remove('open'); };
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#ctx')) ctx.classList.remove('open');
+    if (e.target === popBg) { closeAll(); return; }
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    const hd = a.closest('[data-i]'), i = hd ? +hd.dataset.i : -1, t = TILES[i];
+    switch (a.dataset.act) {
+      case 'size': t.size = a.dataset.size; render(); break;
+      case 'remote': t.remote = !t.remote; render(); if (popBg.classList.contains('open')) openPop(i); break;
+      case 'pop': openPop(i); break;
+      case 'fs': openFs(i); break;
+      case 'closepop': case 'exitfs': closeAll(); break;
+      case 'rename': {
+        ctx.classList.remove('open');
+        const b = grid.querySelector(`.hd[data-i="${ctxTile}"] b`); b.contentEditable = true; b.focus();
+        document.getSelection().selectAllChildren(b);
+        b.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); b.blur(); } };
+        b.onblur = () => { TILES[ctxTile].name = b.textContent.trim() || TILES[ctxTile].name; render(); };
+        break;
+      }
+    }
+  });
+  document.addEventListener('contextmenu', e => {
+    const hd = e.target.closest('#grid .hd'); if (!hd) return;
+    e.preventDefault(); ctxTile = +hd.dataset.i;
+    document.getElementById('sws').innerHTML = SWATCHES.map(c => `<i data-c="${c}" style="background:${c}${c === TILES[ctxTile].color ? ';outline:2px solid #fff' : ''}"></i>`).join('');
+    const host = ctx.offsetParent || document.body, r = host.getBoundingClientRect();
+    ctx.style.left = (e.clientX - r.left) + 'px'; ctx.style.top = (e.clientY - r.top) + 'px';
+    ctx.classList.add('open');
+  });
+  document.getElementById('sws').addEventListener('click', e => { const c = e.target.dataset.c; if (c) { TILES[ctxTile].color = c; ctx.classList.remove('open'); render(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+  render();
+})();
+</script>
+</body>
+</html>

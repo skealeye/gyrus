@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mainframe — Tile view</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4dabf7}a:hover{color:#74c0fc}
+.mf-pulse{animation:mfPulse 1.6s cubic-bezier(.2,.7,.2,1) infinite alternate}
+@keyframes mfPulse{from{opacity:.25}to{opacity:1}}
+.mf-blink{animation:mfBlink 1.1s steps(2,start) infinite}
+@keyframes mfBlink{to{visibility:hidden}}
+@media (prefers-reduced-motion: reduce){.mf-pulse,.mf-blink{animation:none}}
+</style>
+</helmet>
+<div style="width: 100%; height: 100vh; min-height: 720px; box-sizing: border-box; display: flex; flex-direction: column; position: relative; overflow: hidden; background: {{t.page}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif; font-size: 12px; line-height: 1.45">
+
+<!-- ============ TITLE BAR ============ -->
+<header style="display: flex; align-items: center; gap: 14px; height: 48px; padding-left: 14px; flex-shrink: 0; background: {{t.well}}; border-bottom: 1px solid {{t.border}}">
+  <div style="display: flex; align-items: center; gap: 8px">
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="2" fill="{{t.accent}}"></rect><rect x="10" y="1" width="7" height="7" rx="2" fill="{{t.muted}}"></rect><rect x="1" y="10" width="7" height="7" rx="2" fill="{{t.muted}}"></rect><rect x="10" y="10" width="7" height="7" rx="2" fill="{{t.muted}}"></rect></svg>
+    <span style="font-size: 15px; font-weight: 600; color: {{t.bright}}; letter-spacing: -0.01em">Mainframe</span>
+  </div>
+  <div style="width: 1px; height: 22px; background: {{t.border}}"></div>
+
+  <div title="As of 7:21 PM · usage can lag a few minutes" style="display: flex; align-items: center; gap: 8px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">5-hour</span>
+    <div style="width: 84px; height: 6px; border-radius: 3px; overflow: hidden; background: {{t.hover}}"><div style="width: 62%; height: 100%; border-radius: 3px; background: {{t.accent}}"></div></div>
+    <span style="font-weight: 600; color: {{t.bright}}; font-variant-numeric: tabular-nums">62%</span>
+    <span style="color: {{t.muted}}">resets 9:40 PM</span>
+  </div>
+  <div title="As of 7:21 PM · usage can lag a few minutes" style="display: flex; align-items: center; gap: 8px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">Weekly</span>
+    <div style="width: 84px; height: 6px; border-radius: 3px; overflow: hidden; background: {{t.hover}}"><div style="width: 81%; height: 100%; border-radius: 3px; background: {{t.warn}}"></div></div>
+    <span style="font-weight: 600; color: {{t.bright}}; font-variant-numeric: tabular-nums">81%</span>
+    <span style="color: {{t.muted}}">resets Mon 3:00 AM</span>
+  </div>
+
+  <div style="width: 1px; height: 22px; background: {{t.border}}"></div>
+  <button title="Sessions with remote access on" style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 6px; cursor: pointer; font: inherit; color: {{t.text}}; background: {{t.chip}}; border: 1px solid {{t.border}}">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{t.ok}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a7 7 0 0 0 10 10z"></path><path d="M9 15l3-3"></path><path d="M14 4a6 6 0 0 1 6 6"></path><path d="M14 8a2 2 0 0 1 2 2"></path></svg>
+    2 remote
+  </button>
+  <button title="Jump to the next session waiting on you" style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 6px 0 10px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: {{t.bright}}; background: {{s.turn.soft}}; border: 1px solid {{s.turn.line}}">
+    <span style="width: 7px; height: 7px; border-radius: 4px; background: {{t.warn}}"></span>
+    2 waiting
+    <kbd style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; font-weight: 500; padding: 1px 5px; border-radius: 4px; color: {{t.muted}}; background: {{t.well}}; border: 1px solid {{t.border}}">Ctrl+J</kbd>
+  </button>
+
+  <div style="flex: 1"></div>
+
+  <div style="display: flex; align-items: center; gap: 6px; width: 250px; height: 30px; padding: 0 6px 0 10px; box-sizing: border-box; border-radius: 6px; background: {{t.page}}; border: 1px solid {{t.border}}; color: {{t.muted}}">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    <input aria-label="Search all sessions" placeholder="Search all sessions" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; color: {{t.bright}}">
+    <kbd style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; padding: 1px 5px; border-radius: 4px; color: {{t.muted}}; background: {{t.well}}; border: 1px solid {{t.border}}">Ctrl+Shift+F</kbd>
+  </div>
+
+  <button onClick="{{togglePicker}}" aria-haspopup="dialog" aria-expanded="{{open}}" style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px 0 10px; border-radius: 6px; cursor: pointer; font: inherit; color: {{t.text}}; background: {{pickerChipBg}}; border: 1px solid {{pickerChipLine}}">
+    <span style="display: flex; width: 14px; height: 14px; border-radius: 7px; overflow: hidden; border: 1px solid {{t.border}}"><span style="flex: 1; background: {{t.page}}"></span><span style="flex: 1; background: {{t.accent}}"></span></span>
+    {{themeName}}
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+  </button>
+
+  <div role="group" aria-label="View" style="display: flex; gap: 2px; padding: 2px; border-radius: 7px; background: {{t.page}}; border: 1px solid {{t.border}}">
+    <button aria-pressed="true" style="display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 5px; cursor: pointer; font: inherit; font-weight: 600; color: {{t.bright}}; background: {{t.accentSoft}}; border: 1px solid {{t.accent}}">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"></rect><rect x="13" y="4" width="7" height="7" rx="1"></rect><rect x="4" y="13" width="7" height="7" rx="1"></rect><rect x="13" y="13" width="7" height="7" rx="1"></rect></svg>Tiles</button>
+    <button aria-pressed="false" style="display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 5px; cursor: pointer; font: inherit; color: {{t.muted}}; background: transparent; border: 1px solid transparent">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h4v14H4z"></path><path d="M11 6h9M11 12h9M11 18h9"></path></svg>List</button>
+  </div>
+
+  <button style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: {{t.onAccent}}; background: {{t.accent}}; border: 1px solid {{t.accent}}">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New session
+  </button>
+
+  <div style="display: flex; align-self: stretch">
+    <button aria-label="Minimize" style="width: 46px; border: 0; background: transparent; color: {{t.muted}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+    <button aria-label="Maximize" style="width: 46px; border: 0; background: transparent; color: {{t.muted}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg></button>
+    <button aria-label="Close" style="width: 46px; border: 0; background: transparent; color: {{t.muted}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+  </div>
+</header>
+
+<!-- ============ TILES ============ -->
+<main style="flex: 1; min-height: 0; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; overflow: auto">
+
+  <!-- Column A: L tile -->
+  <div style="flex: 1.3 1 520px; min-width: 0; min-height: 560px; display: flex; flex-direction: column; gap: 12px">
+    <section aria-label="roger-bot, working, large" style="position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: {{r.frame}}; background: {{p.violet.bg}}; border: 1px solid {{p.violet.line}}">
+      <div style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 2px">
+        <span aria-hidden="true" style="display: flex; color: {{p.violet.c}}; cursor: grab"><svg width="10" height="14" viewBox="0 0 10 14"><g fill="currentColor"><circle cx="2.5" cy="2.5" r="1.3"></circle><circle cx="7.5" cy="2.5" r="1.3"></circle><circle cx="2.5" cy="7" r="1.3"></circle><circle cx="7.5" cy="7" r="1.3"></circle><circle cx="2.5" cy="11.5" r="1.3"></circle><circle cx="7.5" cy="11.5" r="1.3"></circle></g></svg></span>
+        <span style="width: 10px; height: 10px; border-radius: 3px; background: {{p.violet.c}}"></span>
+        <h2 style="margin: 0; font-size: 14px; font-weight: 600; color: {{t.bright}}">roger-bot</h2>
+        <span style="display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 600; color: {{t.bright}}; background: {{s.work.soft}}; border: 1px solid {{s.work.line}}"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{t.accent}}"></span>Working · 2m 14s</span>
+        <span style="flex: 1"></span>
+        <div style="display: flex; align-items: center; gap: 4px">
+          <button aria-label="Remote access: on" title="Remote access: on" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; color: {{t.ok}}; background: {{t.chip}}; border: 1px solid {{t.border}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a7 7 0 0 0 10 10z"></path><path d="M9 15l3-3"></path><path d="M14 4a6 6 0 0 1 6 6"></path><path d="M14 8a2 2 0 0 1 2 2"></path></svg></button>
+          <div role="group" aria-label="Tile size" style="display: flex; gap: 2px; padding: 2px; border-radius: 6px; background: {{t.chip}}; border: 1px solid {{t.border}}">
+            <button aria-pressed="false" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; color: {{t.muted}}; background: transparent; border: 1px solid transparent">S</button>
+            <button aria-pressed="false" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; color: {{t.muted}}; background: transparent; border: 1px solid transparent">M</button>
+            <button aria-pressed="true" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; color: {{t.bright}}; background: {{t.accentSoft}}; border: 1px solid {{t.accent}}">L</button>
+          </div>
+          <button aria-label="Pop out" title="Pop out" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; color: {{t.text}}; background: {{t.chip}}; border: 1px solid {{t.border}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4l-8 8"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></button>
+          <button aria-label="Full screen" title="Full screen" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; color: {{t.text}}; background: {{t.chip}}; border: 1px solid {{t.border}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"></path><path d="M20 9V4h-5"></path><path d="M4 15v5h5"></path><path d="M20 15v5h-5"></path></svg></button>
+        </div>
+      </div>
+
+      <div role="log" aria-label="roger-bot terminal" style="flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: {{r.panel}}; background: {{t.well}}; border: 1px solid {{t.border}}; font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace; font-size: 12px; line-height: 1.6; white-space: pre-wrap">
+        <div><span style="color: {{t.accent}}">›</span> <span style="color: {{t.bright}}">add a /weather command that replies in the thread</span></div>
+        <div style="height: 6px"></div>
+        <div><span style="color: {{t.bright}}">●</span> I'll check how commands are registered first.</div>
+        <div style="color: {{t.muted}}">  ⎿ Read <span style="color: {{t.text}}">src/commands/index.ts</span> · 84 lines</div>
+        <div style="color: {{t.muted}}">  ⎿ Grep <span style="color: {{t.text}}">"registerCommand"</span> · 6 matches in 3 files</div>
+        <div style="height: 6px"></div>
+        <div><span style="color: {{t.bright}}">●</span> Commands go through registerCommand(name, handler). Adding the handler and a test.</div>
+        <div><span style="color: {{t.ok}}">●</span> <span style="color: {{t.bright}}">Write</span> src/commands/weather.ts</div>
+        <div style="color: {{t.muted}}">  ⎿ +52 lines</div>
+        <div><span style="color: {{t.ok}}">●</span> <span style="color: {{t.bright}}">Edit</span> src/commands/index.ts</div>
+        <div style="color: {{t.muted}}">  ⎿ +2 −0</div>
+        <div style="margin-left: 32px; padding: 0 8px; border-radius: 4px; color: {{t.ok}}; background: {{s.ok.soft}}">12 + import { weather } from './weather';</div>
+        <div style="margin-left: 32px; padding: 0 8px; border-radius: 4px; color: {{t.ok}}; background: {{s.ok.soft}}">31 + registerCommand('weather', weather);</div>
+        <div><span style="color: {{t.ok}}">●</span> <span style="color: {{t.bright}}">Bash</span> npm test -- weather</div>
+        <div style="color: {{t.muted}}">  ⎿ <span style="color: {{t.ok}}">PASS</span> test/weather.test.ts</div>
+        <div style="color: {{t.muted}}">       <span style="color: {{t.ok}}">✓</span> replies in the thread (41 ms)</div>
+        <div style="color: {{t.muted}}">       <span style="color: {{t.ok}}">✓</span> handles an unknown city (12 ms)</div>
+        <div style="height: 6px"></div>
+        <div><span style="color: {{t.bright}}">●</span> Both pass. Running the full suite to make sure nothing else broke.</div>
+        <div><span style="color: {{t.accent}}">●</span> <span style="color: {{t.bright}}">Bash</span> npm test</div>
+        <div style="color: {{t.muted}}">  ⎿ <span style="color: {{t.accent}}">running</span> · 14s · 38 of 112 tests<span class="mf-blink" style="color: {{t.bright}}"> ▌</span></div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: {{r.panel}}; background: {{t.card}}; border: 1px solid {{t.border}}">
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+          <button aria-haspopup="listbox" style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 6px; cursor: pointer; font: inherit; color: {{t.bright}}; background: {{t.well}}; border: 1px solid {{t.border}}"><span style="color: {{t.muted}}">Model</span>Opus<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          <button aria-haspopup="listbox" style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 6px; cursor: pointer; font: inherit; color: {{t.bright}}; background: {{t.well}}; border: 1px solid {{t.border}}"><span style="color: {{t.muted}}">Thinking</span>High<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          <button aria-haspopup="listbox" style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 6px; cursor: pointer; font: inherit; color: {{t.bright}}; background: {{t.well}}; border: 1px solid {{t.border}}"><span style="color: {{t.muted}}">Verbose</span>On<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          <span style="flex: 1"></span>
+          <span style="display: flex; gap: 10px; color: {{t.muted}}; font-variant-numeric: tabular-nums"><span>58.2k in</span><span>9.4k out</span><span>context <b style="color: {{t.text}}; font-weight: 600">34%</b></span></span>
+        </div>
+        <div style="display: flex; gap: 6px; align-items: stretch">
+          <textarea aria-label="Message roger-bot" rows="1" placeholder="Message roger-bot…   Enter to send · Shift+Enter for a new line" style="flex: 1; min-width: 0; height: 38px; box-sizing: border-box; resize: none; padding: 10px 12px; border-radius: 6px; outline: 0; font: inherit; font-size: 13px; color: {{t.bright}}; background: {{t.well}}; border: 1px solid {{t.border}}"></textarea>
+          <button title="Stop Claude (Esc)" style="display: flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: {{t.text}}; background: transparent; border: 1px solid {{t.border}}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"></rect></svg>Cancel</button>
+          <button style="display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: {{t.onOk}}; background: {{t.ok}}; border: 1px solid {{t.ok}}">Send<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></button>
+        </div>
+      </div>
+      <span aria-hidden="true" style="position: absolute; right: 2px; bottom: 2px; display: flex; color: {{p.violet.c}}"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 3L3 9M9 6.5L6.5 9"></path></svg></span>
+    </section>
+  </div>
+
+  <!-- Column B: M tile, Your turn -->
+  <div style="flex: 1 1 400px; min-width: 0; min-height: 560px; display: flex; flex-direction: column; gap: 12px">
+    <section aria-label="comfy, your turn, medium" style="position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: {{r.frame}}; background: {{p.teal.bg}}; border: 1px solid {{turnFrameLine}}">
+      <sc-if value="{{showGlow}}" hint-placeholder-val="{{ true }}">
+        <div class="{{glowClass}}" aria-hidden="true" style="position: absolute; inset: -1px; border-radius: {{r.frame}}; pointer-events: none; box-shadow: 0 0 0 2px {{t.warn}}, 0 0 24px 2px {{s.turn.glow}}"></div>
+      </sc-if>
+      <div style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 2px">
+        <span aria-hidden="true" style="display: flex; color: {{p.teal.c}}; cursor: grab"><svg width="10" height="14" viewBox="0 0 10 14"><g fill="currentColor"><circle cx="2.5" cy="2.5" r="1.3"></circle><circle cx="7.5" cy="2.5" r="1.3"></circle><circle cx="2.5" cy="7" r="1.3"></circle><circle cx="7.5" cy="7" r="1.3"></circle><circle cx="2.5" cy="11.5" r="1.3"></circle><circle cx="7.5" cy="11.5" r="1.3"></circle></g></svg></span>
+        <span style="width: 10px; height: 10px; border-radius: 3px; background: {{p.teal.c}}"></span>
+        <h2 style="margin: 0; font-size: 14px; font-weight: 600; color: {{t.bright}}">comfy</h2>
+        <span style="display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 700; color: {{t.onWarn}}; background: {{t.warn}}; border: 1px solid {{t.warn}}">Your turn · 3m</span>
+        <span style="flex: 1"></span>
+        <div style="display: flex; align-items: center; gap: 4px">
+          <button aria-label="Remote access: off" title="Remote access: off" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; color: {{t.muted}}; background: {{t.chip}}; border: 1px solid {{t.border}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a7 7 0 0 0 10 10z"></path><path d="M9 15l3-3"></path><path d="M14 4a6 6 0 0 1 6 6"></path><path d="M14 8a2 2 0 0 1 2 2"></path></svg></button>
+          <div role="group" aria-label="Tile size" style="display: flex; gap: 2px; padding: 2px; border-radius: 6px; background: {{t.chip}}; border: 1px solid {{t.border}}">
+            <button aria-pressed="false" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; color: {{t.muted}}; background: transparent; border: 1px solid transparent">S</button>
+            <button aria-pressed="true" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; color: {{t.bright}}; background: {{t.accentSoft}}; border: 1px solid {{t.accent}}">M</button>
+            <button aria-pressed="false" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; color: {{t.muted}}; background: transparent; border: 1px solid transparent">L</button>
+          </div>
+          <button aria-label="Pop out" title="Pop out" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; color: {{t.text}}; background: {{t.chip}}; border: 1px solid {{t.border}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4l-8 8"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></button>
+          <button aria-label="Full screen" title="Full screen" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; color: {{t.text}}; background: {{t.chip}}; border: 1px solid {{t.border}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"></path><path d="M20 9V4h-5"></path><path d="M4 15v5h5"></path><path d="M20 15v5h-5"></path></svg></button>
+        </div>
+      </div>
+
+      <div role="log" aria-label="comfy conversation" style="flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: 14px 16px; border-radius: {{r.panel}}; background: {{t.well}}; border: 1px solid {{t.border}}; font-size: 14px; line-height: 1.6">
+        <div style="align-self: flex-end; max-width: 85%; padding: 8px 12px; border-radius: 10px 10px 3px 10px; color: {{t.text}}; background: {{t.card}}; border: 1px solid {{t.border}}">Add a progress bar to the queue panel.</div>
+        <button style="align-self: flex-start; padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; font-size: 12px; color: {{t.muted}}">· 6 tool calls hidden</button>
+        <p style="margin: 0; color: {{t.text}}">Added. It reads step counts from the websocket <code style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; padding: 1px 5px; border-radius: 4px; background: {{t.card}}">progress</code> events, so it works with any sampler.</p>
+        <div style="height: 1px; margin: 2px 0; background: {{t.border}}"></div>
+        <div style="align-self: flex-end; max-width: 85%; padding: 8px 12px; border-radius: 10px 10px 3px 10px; color: {{t.bright}}; background: {{t.card}}; border: 1px solid {{t.border}}">Why does the queue stall when I cancel a job mid-sampling?</div>
+        <button style="align-self: flex-start; padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; font-size: 12px; color: {{t.muted}}">· 4 tool calls hidden</button>
+        <p style="margin: 0; color: {{t.bright}}">The cancel handler removes the job from <code style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; padding: 1px 5px; border-radius: 4px; background: {{t.card}}">pending</code> but never releases the websocket lock, so the next job waits on a lock nobody holds. I moved the release into a <code style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; padding: 1px 5px; border-radius: 4px; background: {{t.card}}">finally</code> block in queue.py and added a test that cancels mid-run.</p>
+        <p style="margin: 0; color: {{t.bright}}">Should jobs that were cancelled by a dropped connection be retried, or stay cancelled?</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: {{r.panel}}; background: {{t.card}}; border: 1px solid {{t.border}}">
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+          <button aria-haspopup="listbox" style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 6px; cursor: pointer; font: inherit; color: {{t.bright}}; background: {{t.well}}; border: 1px solid {{t.border}}">Sonnet<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          <button aria-haspopup="listbox" style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 6px; cursor: pointer; font: inherit; color: {{t.bright}}; background: {{t.well}}; border: 1px solid {{t.border}}"><span style="color: {{t.muted}}">Thinking</span>Medium<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          <button aria-haspopup="listbox" style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 6px; cursor: pointer; font: inherit; color: {{t.bright}}; background: {{t.well}}; border: 1px solid {{t.border}}"><span style="color: {{t.muted}}">Verbose</span>Off<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          <span style="flex: 1"></span>
+          <span style="display: flex; gap: 10px; color: {{t.muted}}; font-variant-numeric: tabular-nums"><span>21.7k tok</span><span>context <b style="color: {{t.text}}; font-weight: 600">18%</b></span></span>
+        </div>
+        <div style="display: flex; gap: 6px; align-items: stretch">
+          <textarea aria-label="Reply to comfy" rows="1" placeholder="Reply to comfy…" style="flex: 1; min-width: 0; height: 38px; box-sizing: border-box; resize: none; padding: 10px 12px; border-radius: 6px; outline: 0; font: inherit; font-size: 13px; color: {{t.bright}}; background: {{t.well}}; border: 1px solid {{t.accent}}"></textarea>
+          <button disabled title="Nothing running" style="display: flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 6px; font: inherit; font-weight: 600; opacity: 0.45; color: {{t.text}}; background: transparent; border: 1px solid {{t.border}}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"></rect></svg>Cancel</button>
+          <button style="display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: {{t.onOk}}; background: {{t.ok}}; border: 1px solid {{t.ok}}">Send<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></button>
+        </div>
+      </div>
+      <span aria-hidden="true" style="position: absolute; right: 2px; bottom: 2px; display: flex; color: {{p.teal.c}}"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 3L3 9M9 6.5L6.5 9"></path></svg></span>
+    </section>
+  </div>
+
+  <!-- Column C: two S strips + M tile -->
+  <div style="flex: 1 1 400px; min-width: 0; min-height: 560px; display: flex; flex-direction: column; gap: 12px">
+
+    <section aria-label="stockcaller, needs permission, small" style="position: relative; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: {{r.frame}}; background: {{p.lime.bg}}; border: 1px solid {{permFrameLine}}">
+      <sc-if value="{{showGlow}}" hint-placeholder-val="{{ true }}">
+        <div class="{{glowClass}}" aria-hidden="true" style="position: absolute; inset: -1px; border-radius: {{r.frame}}; pointer-events: none; box-shadow: 0 0 0 2px {{t.err}}, 0 0 24px 2px {{s.perm.glow}}"></div>
+      </sc-if>
+      <div style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 2px">
+        <span aria-hidden="true" style="display: flex; color: {{p.lime.c}}; cursor: grab"><svg width="10" height="14" viewBox="0 0 10 14"><g fill="currentColor"><circle cx="2.5" cy="2.5" r="1.3"></circle><circle cx="7.5" cy="2.5" r="1.3"></circle><circle cx="2.5" cy="7" r="1.3"></circle><circle cx="7.5" cy="7" r="1.3"></circle><circle cx="2.5" cy="11.5" r="1.3"></circle><circle cx="7.5" cy="11.5" r="1.3"></circle></g></svg></span>
+        <span style="width: 10px; height: 10px; border-radius: 3px; background: {{p.lime.c}}"></span>
+        <h2 style="margin: 0; font-size: 14px; font-weight: 600; color: {{t.bright}}">stockcaller</h2>
+        <span style="display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 700; color: {{t.onErr}}; background: {{t.err}}; border: 1px solid {{t.err}}">Needs permission</span>
+        <span style="flex: 1"></span>
+        <div style="display: flex; align-items: center; gap: 4px">
+          <button aria-label="Remote access: on" title="Remote access: on" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; color: {{t.ok}}; background: {{t.chip}}; border: 1px solid {{t.border}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a7 7 0 0 0 10 10z"></path><path d="M9 15l3-3"></path><path d="M14 4a6 6 0 0 1 6 6"></path><path d="M14 8a2 2 0 0 1 2 2"></path></svg></button>
+          <div role="group" aria-label="Tile size" style="display: flex; gap: 2px; padding: 2px; border-radius: 6px; background: {{t.chip}}; border: 1px solid {{t.border}}">
+            <button aria-pressed="true" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; color: {{t.bright}}; background: {{t.accentSoft}}; border: 1px solid {{t.accent}}">S</button>
+            <button aria-pressed="false" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; color: {{t.muted}}; background: transparent; border: 1px solid transparent">M</button>
+            <button aria-pressed="false" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; color: {{t.muted}}; background: transparent; border: 1px solid transparent">L</button>
+          </div>
+          <button aria-label="Pop out" title="Pop out" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; color: {{t.text}}; background: {{t.chip}}; border: 1px solid {{t.border}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4l-8 8"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></button>
+          <button aria-label="Full screen" title="Full screen" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; color: {{t.text}}; background: {{t.chip}}; border: 1px solid {{t.border}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"></path><path d="M20 9V4h-5"></path><path d="M4 15v5h5"></path><path d="M20 15v5h-5"></path></svg></button>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 5px 5px 5px 12px; border-radius: {{r.panel}}; background: {{t.well}}; border: 1px solid {{t.border}}">
+        <span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: {{t.bright}}; font-size: 13px">Run <code style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; padding: 1px 5px; border-radius: 4px; background: {{t.card}}">npm run migrate -- --env staging</code>?</span>
+        <button style="height: 28px; padding: 0 14px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: {{t.onOk}}; background: {{t.ok}}; border: 1px solid {{t.ok}}">Yes</button>
+        <button style="height: 28px; padding: 0 14px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: {{t.text}}; background: transparent; border: 1px solid {{t.border}}">No</button>
+      </div>
+    </section>
+
+    <section aria-label="tcg-labels, idle, small" style="position: relative; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: {{r.frame}}; background: {{p.pink.bg}}; border: 1px solid {{p.pink.line}}">
+      <div style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 2px">
+        <span aria-hidden="true" style="display: flex; color: {{p.pink.c}}; cursor: grab"><svg width="10" height="14" viewBox="0 0 10 14"><g fill="currentColor"><circle cx="2.5" cy="2.5" r="1.3"></circle><circle cx="7.5" cy="2.5" r="1.3"></circle><circle cx="2.5" cy="7" r="1.3"></circle><circle cx="7.5" cy="7" r="1.3"></circle><circle cx="2.5" cy="11.5" r="1.3"></circle><circle cx="7.5" cy="11.5" r="1.3"></circle></g></svg></span>
+        <span style="width: 10px; height: 10px; border-radius: 3px; background: {{p.pink.c}}"></span>
+        <h2 style="margin: 0; font-size: 14px; font-weight: 600; color: {{t.bright}}">tcg-labels</h2>
+        <span style="display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 600; color: {{t.text}}; background: {{s.idle.soft}}; border: 1px solid {{t.border}}"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{t.muted}}"></span>Idle · 24m</span>
+        <span style="flex: 1"></span>
+        <div style="display: flex; align-items: center; gap: 4px">
+          <button aria-label="Remote access: off" title="Remote access: off" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; color: {{t.muted}}; background: {{t.chip}}; border: 1px solid {{t.border}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a7 7 0 0 0 10 10z"></path><path d="M9 15l3-3"></path><path d="M14 4a6 6 0 0 1 6 6"></path><path d="M14 8a2 2 0 0 1 2 2"></path></svg></button>
+          <div role="group" aria-label="Tile size" style="display: flex; gap: 2px; padding: 2px; border-radius: 6px; background: {{t.chip}}; border: 1px solid {{t.border}}">
+            <button aria-pressed="true" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; color: {{t.bright}}; background: {{t.accentSoft}}; border: 1px solid {{t.accent}}">S</button>
+            <button aria-pressed="false" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; color: {{t.muted}}; background: transparent; border: 1px solid transparent">M</button>
+            <button aria-pressed="false" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; color: {{t.muted}}; background: transparent; border: 1px solid transparent">L</button>
+          </div>
+          <button aria-label="Pop out" title="Pop out" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; color: {{t.text}}; background: {{t.chip}}; border: 1px solid {{t.border}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4l-8 8"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></button>
+          <button aria-label="Full screen" title="Full screen" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; color: {{t.text}}; background: {{t.chip}}; border: 1px solid {{t.border}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"></path><path d="M20 9V4h-5"></path><path d="M4 15v5h5"></path><path d="M20 15v5h-5"></path></svg></button>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; box-sizing: border-box; border-radius: {{r.panel}}; background: {{t.well}}; border: 1px solid {{t.border}}">
+        <span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: {{t.text}}"><span style="color: {{t.muted}}">Last:</span> The label template now prints 4×6 at 203 dpi and the invoice fits on the same sheet.</span>
+      </div>
+    </section>
+
+    <section aria-label="mainframe, working, medium" style="position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: {{r.frame}}; background: {{p.cyan.bg}}; border: 1px solid {{p.cyan.line}}">
+      <div style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 2px">
+        <span aria-hidden="true" style="display: flex; color: {{p.cyan.c}}; cursor: grab"><svg width="10" height="14" viewBox="0 0 10 14"><g fill="currentColor"><circle cx="2.5" cy="2.5" r="1.3"></circle><circle cx="7.5" cy="2.5" r="1.3"></circle><circle cx="2.5" cy="7" r="1.3"></circle><circle cx="7.5" cy="7" r="1.3"></circle><circle cx="2.5" cy="11.5" r="1.3"></circle><circle cx="7.5" cy="11.5" r="1.3"></circle></g></svg></span>
+        <span style="width: 10px; height: 10px; border-radius: 3px; background: {{p.cyan.c}}"></span>
+        <h2 style="margin: 0; font-size: 14px; font-weight: 600; color: {{t.bright}}">mainframe</h2>
+        <span style="display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 600; color: {{t.bright}}; background: {{s.work.soft}}; border: 1px solid {{s.work.line}}"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{t.accent}}"></span>Working · 1m 12s</span>
+        <span style="flex: 1"></span>
+        <div style="display: flex; align-items: center; gap: 4px">
+          <button aria-label="Remote access: off" title="Remote access: off" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; color: {{t.muted}}; background: {{t.chip}}; border: 1px solid {{t.border}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a7 7 0 0 0 10 10z"></path><path d="M9 15l3-3"></path><path d="M14 4a6 6 0 0 1 6 6"></path><path d="M14 8a2 2 0 0 1 2 2"></path></svg></button>
+          <div role="group" aria-label="Tile size" style="display: flex; gap: 2px; padding: 2px; border-radius: 6px; background: {{t.chip}}; border: 1px solid {{t.border}}">
+            <button aria-pressed="false" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; color: {{t.muted}}; background: transparent; border: 1px solid transparent">S</button>
+            <button aria-pressed="true" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; color: {{t.bright}}; background: {{t.accentSoft}}; border: 1px solid {{t.accent}}">M</button>
+            <button aria-pressed="false" style="width: 22px; height: 22px; padding: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; color: {{t.muted}}; background: transparent; border: 1px solid transparent">L</button>
+          </div>
+          <button aria-label="Pop out" title="Pop out" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; color: {{t.text}}; background: {{t.chip}}; border: 1px solid {{t.border}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4l-8 8"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></button>
+          <button aria-label="Full screen" title="Full screen" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; color: {{t.text}}; background: {{t.chip}}; border: 1px solid {{t.border}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"></path><path d="M20 9V4h-5"></path><path d="M4 15v5h5"></path><path d="M20 15v5h-5"></path></svg></button>
+        </div>
+      </div>
+      <div role="log" aria-label="mainframe conversation" style="flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: 14px 16px; border-radius: {{r.panel}}; background: {{t.well}}; border: 1px solid {{t.border}}; font-size: 14px; line-height: 1.6">
+        <div style="align-self: flex-end; max-width: 85%; padding: 8px 12px; border-radius: 10px 10px 3px 10px; color: {{t.bright}}; background: {{t.card}}; border: 1px solid {{t.border}}">Put the tile header buttons on dark chips so they read on any project color.</div>
+        <button style="align-self: flex-start; padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; font-size: 12px; color: {{t.muted}}">· 2 tool calls hidden</button>
+        <p style="margin: 0; color: {{t.text}}">Done for the header. Now giving the right-click menu swatches the same chip style.</p>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: {{t.muted}}"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{t.accent}}"></span>Editing tile_header.py<span class="mf-blink" style="color: {{t.bright}}">▌</span></div>
+      </div>
+      <div style="display: flex; gap: 6px; padding: 8px; border-radius: {{r.panel}}; background: {{t.card}}; border: 1px solid {{t.border}}">
+        <textarea aria-label="Message mainframe" rows="1" placeholder="Message mainframe…" style="flex: 1; min-width: 0; height: 38px; box-sizing: border-box; resize: none; padding: 10px 12px; border-radius: 6px; outline: 0; font: inherit; font-size: 13px; color: {{t.bright}}; background: {{t.well}}; border: 1px solid {{t.border}}"></textarea>
+        <button title="Stop Claude (Esc)" style="display: flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: {{t.text}}; background: transparent; border: 1px solid {{t.border}}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"></rect></svg>Cancel</button>
+        <button style="display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: {{t.onOk}}; background: {{t.ok}}; border: 1px solid {{t.ok}}">Send<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></button>
+      </div>
+      <span aria-hidden="true" style="position: absolute; right: 2px; bottom: 2px; display: flex; color: {{p.cyan.c}}"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 3L3 9M9 6.5L6.5 9"></path></svg></span>
+    </section>
+  </div>
+</main>
+
+<!-- ============ THEME PICKER ============ -->
+<sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+  <div role="dialog" aria-label="Choose a theme" onMouseLeave="{{clearPreview}}" onKeyDown="{{pickerKey}}" style="position: absolute; top: 46px; right: 330px; z-index: 20; width: 560px; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 12px; background: {{t.card}}; border: 1px solid {{t.border}}; box-shadow: 0 18px 44px {{t.shadow}}">
+    <div style="display: flex; align-items: baseline; justify-content: space-between">
+      <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">Theme</span>
+      <span style="font-size: 11px; color: {{t.muted}}">Hover to preview · click to keep · Esc to cancel</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{themes}}" as="th" hint-placeholder-count="10">
+        <button onMouseEnter="{{th.enter}}" onFocus="{{th.enter}}" onClick="{{th.pick}}" aria-pressed="{{th.selected}}" style="display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 8px; cursor: pointer; text-align: left; font: inherit; background: {{th.tileBg}}; border: 1px solid {{th.ring}}">
+          <span style="display: flex; flex-direction: column; gap: 5px; height: 46px; padding: 6px; box-sizing: border-box; border-radius: 6px; background: {{th.page}}; border: 1px solid {{th.border}}">
+            <span style="display: block; height: 9px; width: 72%; border-radius: 2px; background: {{th.card}}"></span>
+            <span style="display: flex; gap: 3px"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{th.accent}}"></span><span style="width: 8px; height: 8px; border-radius: 4px; background: {{th.ok}}"></span><span style="width: 8px; height: 8px; border-radius: 4px; background: {{th.warn}}"></span><span style="width: 8px; height: 8px; border-radius: 4px; background: {{th.err}}"></span></span>
+          </span>
+          <span style="font-size: 11px; color: {{t.bright}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{th.name}}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid {{t.border}}">
+      <button style="padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; color: {{t.accent}}">Duplicate and edit this theme…</button>
+      <span style="color: {{t.muted}}">Also in Settings › Appearance</span>
+    </div>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["comfy-dark","github-light","github-dark","one-dark","dracula","tokyo-night","nord","catppuccin-mocha","gruvbox-dark","solarized-light"],"default":"comfy-dark","section":"Look"},"alert":{"editor":"enum","options":["pulse","glow","color"],"default":"pulse","section":"Look"},"corners":{"editor":"enum","options":["rounded","square"],"default":"rounded","section":"Look"},"$preview":{"width":1600,"height":1000}}'>
+var THEMES = [
+  ['comfy-dark', 'Comfy Dark', '1a1b1e 141517 25262b 2c2e33 373a40 c1c2c5 e9ecef 909296 228be6 69db7c ffc078 ff8787'],
+  ['github-light', 'GitHub Light', 'f6f8fa eaeef2 ffffff f3f4f6 d0d7de 24292f 1f2328 57606a 0969da 197c36 916100 cf222e'],
+  ['github-dark', 'GitHub Dark', '0d1117 010409 161b22 1f2630 30363d c9d1d9 f0f6fc 8b949e 2f81f7 3fb950 d29922 f85149'],
+  ['one-dark', 'One Dark', '282c34 21252b 2c313a 333842 3e4451 abb2bf d7dae0 9399a5 61afef 98c379 e5c07b e37a83'],
+  ['dracula', 'Dracula', '282a36 21222c 303341 3a3d4e 44475a e2e2dc f8f8f2 a3a7c0 bd93f9 50fa7b ffb86c ff6d6d'],
+  ['tokyo-night', 'Tokyo Night', '1a1b26 16161e 1f2335 292e42 3b4261 a9b1d6 c0caf5 838aad 7aa2f7 9ece6a e0af68 f7768e'],
+  ['nord', 'Nord', '2e3440 272c36 3b4252 434c5e 4c566a d8dee9 eceff4 a7afbc 88c0d0 a3be8c ebcb8b d8a1a6'],
+  ['catppuccin-mocha', 'Catppuccin Mocha', '1e1e2e 181825 313244 3a3b52 45475a bac2de cdd6f4 a6adc8 cba6f7 a6e3a1 fab387 f38ba8'],
+  ['gruvbox-dark', 'Gruvbox Dark', '282828 1d2021 32302f 3c3836 504945 ebdbb2 fbf1c7 bdae93 fabd2f b8bb26 fe8019 fb6957'],
+  ['solarized-light', 'Solarized Light', 'fdf6e3 eee8d5 fffcf4 f5efdc d9d2bd 4f636a 073642 556266 268bd2 606f00 846300 c22c29']
+];
+var KEYS = ['page', 'well', 'card', 'hover', 'border', 'text', 'bright', 'muted', 'accent', 'ok', 'warn', 'err'];
+var PROJECTS = { violet: '#9775fa', teal: '#20c997', lime: '#94d82d', pink: '#f06595', cyan: '#3bc9db' };
+
+function lum(hex) {
+  var h = hex.charAt(0) === '#' ? hex.slice(1) : hex;
+  var n = parseInt(h, 16);
+  var c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) {
+    v = v / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function onColor(hex) { return lum(hex) > 0.22 ? '#101113' : '#ffffff'; }
+function tokens(row) {
+  var v = row[2].split(' ');
+  var t = {};
+  KEYS.forEach(function (k, i) { t[k] = '#' + v[i]; });
+  t.light = lum(v[0]) > 0.4;
+  return t;
+}
+
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var st = this.state || {};
+    var chosen = st.theme || this.props.theme || 'comfy-dark';
+    var activeId = st.preview || chosen;
+    var row = THEMES.filter(function (r) { return r[0] === activeId; })[0] || THEMES[0];
+    var t = tokens(row);
+    t.onAccent = onColor(t.accent);
+    t.onOk = onColor(t.ok);
+    t.onWarn = onColor(t.warn);
+    t.onErr = onColor(t.err);
+    t.accentSoft = t.accent + '2e';
+    t.chip = t.light ? t.card : t.well;
+    t.shadow = t.light ? 'rgba(20, 28, 40, 0.16)' : 'rgba(0, 0, 0, 0.5)';
+
+    var s = {
+      work: { soft: t.accent + '29', line: t.accent + '73' },
+      idle: { soft: t.muted + '1f' },
+      ok: { soft: t.ok + '1f' },
+      turn: { soft: t.warn + '24', line: t.warn + '80', glow: t.warn + '73' },
+      perm: { glow: t.err + '73' }
+    };
+
+    var p = {};
+    Object.keys(PROJECTS).forEach(function (k) {
+      var c = PROJECTS[k];
+      p[k] = { c: c, bg: c + (t.light ? '26' : '1c'), line: c + (t.light ? 'cc' : '99') };
+    });
+
+    var alert = this.props.alert || 'pulse';
+    var square = this.props.corners === 'square';
+
+    var themes = THEMES.map(function (r) {
+      var tt = tokens(r);
+      var sel = r[0] === chosen;
+      var hov = r[0] === st.preview;
+      return {
+        name: r[1], page: tt.page, card: tt.card, border: tt.border,
+        accent: tt.accent, ok: tt.ok, warn: tt.warn, err: tt.err,
+        selected: sel,
+        ring: sel ? t.accent : (hov ? t.muted : t.border),
+        tileBg: sel ? t.accentSoft : (hov ? t.hover : 'transparent'),
+        enter: function () { self.setState({ preview: r[0] }); },
+        pick: function () { self.setState({ theme: r[0], preview: null, open: false }); }
+      };
+    });
+
+    return {
+      t: t, s: s, p: p, themes: themes,
+      r: { frame: square ? '2px' : '12px', panel: square ? '2px' : '8px' },
+      themeName: (THEMES.filter(function (r) { return r[0] === chosen; })[0] || THEMES[0])[1],
+      open: !!st.open,
+      pickerChipBg: st.open ? t.accentSoft : t.chip,
+      pickerChipLine: st.open ? t.accent : t.border,
+      showGlow: alert !== 'color',
+      glowClass: alert === 'pulse' ? 'mf-pulse' : '',
+      turnFrameLine: alert === 'color' ? t.warn : p.teal.line,
+      permFrameLine: alert === 'color' ? t.err : p.lime.line,
+      togglePicker: function () { self.setState({ open: !st.open, preview: null }); },
+      clearPreview: function () { self.setState({ preview: null }); },
+      pickerKey: function (e) { if (e && e.key === 'Escape') { self.setState({ preview: null, open: false }); } }
+    };
+  }
+}
+</script>
+</body>
+</html>

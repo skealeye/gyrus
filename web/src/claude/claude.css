@@ -1,0 +1,10 @@
+/* "Claude Code is needed": a full-window screen over everything. */
+.claude-needed {
+  position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center;
+  background: var(--well); color: var(--text); font-family: var(--font-ui); font-size: calc(var(--text-scale) * 13px);
+}
+.claude-needed-card { max-width: 440px; padding: 0 24px; text-align: center; }
+.claude-needed-card h1 { margin: 0 0 10px; font-size: calc(var(--text-scale) * 22px); color: var(--bright); }
+.claude-needed-card p { margin: 0 0 12px; color: var(--muted); line-height: 1.5; }
+.claude-needed-card a { color: var(--accent); }
+.claude-needed-still { margin-top: 10px; color: var(--muted); font-size: calc(var(--text-scale) * 12px); }

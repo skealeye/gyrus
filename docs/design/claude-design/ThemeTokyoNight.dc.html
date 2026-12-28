@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mainframe — Tile view, Tokyo Night</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mf-pulse{animation:mfPulse 1.6s cubic-bezier(.2,.7,.2,1) infinite alternate}
+@keyframes mfPulse{from{opacity:.25}to{opacity:1}}
+.mf-blink{animation:mfBlink 1.1s steps(2,start) infinite}
+@keyframes mfBlink{to{visibility:hidden}}
+@media (prefers-reduced-motion: reduce){.mf-pulse,.mf-blink{animation:none}}
+</style>
+</helmet>
+<div style="width: 100%; height: 100vh; min-height: 720px; display: flex; flex-direction: column">
+<dc-import name="Main" theme="tokyo-night" alert="glow" hint-size="100%,1000px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

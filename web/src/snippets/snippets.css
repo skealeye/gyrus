@@ -1,0 +1,14 @@
+.sn-btn[data-blocked] { opacity: 0.6; }
+.sn-btn[data-sent] { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, var(--border)); }
+.sn-sent { min-width: 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sn-menu { min-width: 180px; max-width: 280px; }
+.sn-menu li { justify-content: space-between; gap: 12px; padding-left: 10px; }
+.sn-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sn-tag { flex: none; font-size: calc(var(--text-scale) * 10.5px); color: var(--muted); }
+.sn-menu li.sn-note {
+  display: block; cursor: default; white-space: normal; max-width: 220px; line-height: 1.4; color: var(--muted);
+  font-size: calc(var(--text-scale) * 11.5px);
+}
+.sn-menu li.sn-action { color: var(--muted); }
+.sn-menu li.sn-action[data-first] { margin-top: 4px; border-top: 1px solid var(--border); border-radius: 0 0 6px 6px; padding-top: 7px; }
+.sn-menu li.sn-action[data-active] { color: var(--bright); }

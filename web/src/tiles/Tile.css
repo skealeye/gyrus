@@ -1,0 +1,259 @@
+.tile {
+  --pc: var(--border);
+  --ring: 0 0 0 0 transparent; /* focus glow */
+  --out-shadow: 0 0 0 0 transparent;
+  --alert-ring: 0 0 0 0 transparent; /* static alert glow; both are always one shadow layer so they layer cleanly */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  padding: 0 7px 7px;
+  border-radius: 10px;
+  border: 2px solid color-mix(in srgb, var(--pc) 70%, var(--well));
+  background: color-mix(in srgb, var(--pc) 26%, var(--well));
+  box-shadow: var(--alert-ring), var(--ring);
+  overflow: hidden;
+  transition: border-color 180ms cubic-bezier(.2, .7, .2, 1);
+}
+/* Dimming is an overlay inside the border box, so the border and any alert ring/glow stay at full strength. */
+.tile::after {
+  content: ""; position: absolute; inset: 0; z-index: 10; pointer-events: none; background: var(--well); opacity: 0;
+  transition: opacity 180ms cubic-bezier(.2, .7, .2, 1);
+}
+.field[data-has-focus] .tile:not([data-focused])::after { opacity: 0.22; }
+.tile[data-focused] {
+  border-color: var(--pc);
+  --ring: 0 0 16px 2px color-mix(in srgb, var(--pc) 35%, transparent);
+  animation: tile-bounce 300ms ease-in-out;
+}
+/* A damped bounce that stays inside the tile's grid box (scale <= 1, easing without overshoot). Growing past 1 made
+   a tile that fills the grid overflow it: a scrollbar flashed in, every column narrowed, and every terminal resized. */
+@keyframes tile-bounce {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(0.99); }
+  70% { transform: scale(1); }
+  85% { transform: scale(0.9968); }
+}
+.tile-head { display: flex; align-items: center; gap: 6px; padding: 6px 2px; }
+.tile-swatch { width: 12px; height: 12px; border-radius: 3px; background: var(--pc); flex: none; }
+.tile-name { min-width: 0; color: var(--bright); font-size: calc(var(--text-scale) * 13px); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pill { font-size: calc(var(--text-scale) * 11px); padding: 1px 8px; border-radius: 9px; white-space: nowrap; flex: none; }
+.tile-spacer { flex: 1; }
+.chip {
+  background: color-mix(in srgb, var(--chip) 70%, transparent); border: none; color: var(--text); width: 22px; height: 22px;
+  border-radius: 5px; cursor: pointer; font-size: calc(var(--text-scale) * 12px); line-height: 1; padding: 0;
+}
+.chip:hover { background: color-mix(in srgb, var(--chip) 90%, transparent); color: var(--bright); }
+.chip:focus-visible { outline: 2px solid var(--accent); }
+.tile-body {
+  position: relative; flex: 1; min-height: 0; background: var(--well); border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--shadow) 35%, transparent); overflow: hidden;
+}
+
+.tile-confirm {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 6px 8px; border-radius: 6px;
+  background: color-mix(in srgb, var(--chip) 70%, transparent); border: 1px solid color-mix(in srgb, var(--err) 50%, transparent);
+}
+.tile-confirm-text { flex: 1; min-width: 0; color: var(--bright); font-size: calc(var(--text-scale) * 12px); font-weight: 600; }
+
+.tile-ended {
+  position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 12px; background: color-mix(in srgb, var(--well) 78%, transparent);
+}
+.tile-ended-text { color: var(--bright); font-size: calc(var(--text-scale) * 15px); font-weight: 600; }
+.tile-ended-actions { display: flex; gap: 8px; }
+
+/* Alerts win on colour: the alert ring is the outer ring and the project-colour focus glow sits behind it. */
+.tile[data-alert="pulse"], .tile[data-alert="glow"] { --glow: var(--warn); }
+.tile[data-alert][data-state="permission"] { --glow: var(--err); }
+.tile[data-alert="glow"] { --alert-ring: 0 0 0 3px color-mix(in srgb, var(--glow) 60%, transparent); }
+/* The pulse is a ring inside the tile on ::before, and only its opacity animates (the compositor does that; a
+   box-shadow keyframe repaints every frame, which cost ~40% of a core's GPU for 16 waiting tiles). The ring is
+   drawn inside because .tile clips its children (overflow: hidden). The strip frame pulses its strip instead. */
+:root:not([data-frame="strip"]) .tile[data-alert="pulse"]::before {
+  content: ""; position: absolute; inset: -2px; z-index: 11; pointer-events: none; border-radius: 10px;
+  box-shadow: inset 0 0 0 5px var(--glow); opacity: 0.3; will-change: opacity;
+  animation: tile-pulse 1.6s ease-in-out infinite;
+}
+@keyframes tile-pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.8; }
+}
+html[data-motion="reduced"] .tile, html[data-motion="reduced"] .tile::after { transition: none; }
+html[data-motion="reduced"] .tile[data-focused] { animation: none; }
+html[data-motion="reduced"] .tile[data-alert="pulse"] { --alert-ring: 0 0 0 3px color-mix(in srgb, var(--glow) 60%, transparent); }
+:root[data-motion="reduced"] .tile[data-alert="pulse"]::before { content: none; } /* the steady --alert-ring stands in */
+
+/* The terminal stays mounted; display:none makes it report 0x0 so TerminalPane skips fit/resize and keeps the pty size. */
+.tile-term { position: absolute; inset: 0; }
+.tile[data-term="hidden"] .tile-term { display: none; }
+/* A sideline session: the whole tile is hidden, its terminal still mounted (the sideline shows a chip instead). */
+.tile[data-benched] { display: none; }
+/* Terminal / Conversation switch (the old M size is now this per-tile view). */
+.mode-seg { display: flex; gap: 2px; padding: 2px; border-radius: 6px; background: color-mix(in srgb, var(--chip) 70%, transparent); flex: none; }
+.mode-chip {
+  min-width: 22px; height: 18px; padding: 0 4px; border: none; border-radius: 4px; cursor: pointer; font-size: calc(var(--text-scale) * 10px); font-weight: 700;
+  font-family: var(--font-mono); color: var(--muted); background: transparent; line-height: 1;
+}
+.mode-chip:hover { color: var(--bright); }
+.mode-chip[aria-pressed="true"] { background: var(--pc); color: var(--on-swatch); }
+.mode-chip:focus-visible { outline: 2px solid var(--accent); }
+.pin-chip { filter: grayscale(1); opacity: 0.55; flex: none; }
+.pin-chip[aria-pressed="true"] { filter: none; opacity: 1; background: color-mix(in srgb, var(--bright) 20%, transparent); }
+.tile-head .chip { flex: none; }
+.chip:disabled { opacity: 0.4; cursor: default; }
+.chip svg { display: block; margin: auto; }
+/* Recording: the dot is red and pulses. */
+.rec-chip[data-recording] { color: var(--err); }
+.rec-chip[data-recording] .rec-dot { animation: rec-pulse 1.2s ease-in-out infinite; }
+@keyframes rec-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+html[data-motion="reduced"] .rec-chip[data-recording] .rec-dot { animation: none; }
+@media (prefers-reduced-motion: reduce) { .rec-chip[data-recording] .rec-dot { animation: none; } }
+/* A narrow header: the name and status shrink with an ellipsis first, then buttons move into ⋯ (headerFit.ts). */
+.tile-head .pill { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tile-head .hb { display: flex; flex: none; }
+.tile-more { font-size: calc(var(--text-scale) * 14px); letter-spacing: -1px; }
+.tile-more[aria-expanded="true"] { background: color-mix(in srgb, var(--chip) 90%, transparent); color: var(--bright); }
+/* Close sits apart from the other buttons, so a session isn't closed by mistake. */
+.tile-sep { flex: none; width: 1px; height: 14px; margin: 0 5px; background: color-mix(in srgb, var(--bright) 16%, transparent); }
+
+/* Views: the same element, taken out of the grid with position: fixed. The terminal is always shown. */
+.tile[data-view="popout"], .tile[data-view="fullscreen"] { position: fixed; z-index: 61; grid-column: auto; grid-row: auto; }
+.tile[data-view="popout"] {
+  top: 50%; left: 50%; width: min(1050px, 82vw); height: 78vh; transform: translate(-50%, -50%);
+  box-shadow: var(--alert-ring), var(--ring), var(--out-shadow);
+  --out-shadow: 0 24px 70px color-mix(in srgb, var(--shadow) 65%, transparent);
+  animation: pop-in 220ms cubic-bezier(.34, 1.45, .64, 1);
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.94); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+.tile[data-view="fullscreen"] { inset: 0; z-index: 65; border: none; border-radius: 0; padding: 0; background: var(--well); }
+.tile[data-view="fullscreen"]:not([data-alert="pulse"]) { animation: none; }
+/* Pop-in runs once, then the alert pulse keeps going so a waiting tile is still noticed. */
+.tile[data-view="popout"][data-alert="pulse"] { animation: pop-in 220ms cubic-bezier(.34, 1.45, .64, 1), tile-pulse 1.6s ease-in-out infinite; }
+.tile[data-view="fullscreen"]::after { display: none; }
+.tile[data-view="fullscreen"] .tile-head { background: var(--card); border-bottom: 1px solid var(--border); padding: 6px 12px; }
+.tile[data-view="fullscreen"] .tile-body { border: none; border-radius: 0; }
+.fs-exit {
+  flex: none; white-space: nowrap; display: flex; align-items: center; gap: 6px; padding: 3px 9px; border: none; border-radius: 5px; cursor: pointer;
+  background: color-mix(in srgb, var(--bright) 8%, transparent); color: var(--text); font-size: calc(var(--text-scale) * 12px);
+}
+.fs-exit:hover { background: color-mix(in srgb, var(--bright) 16%, transparent); color: var(--bright); }
+.fs-exit:focus-visible { outline: 2px solid var(--accent); }
+.fs-exit kbd { font-size: calc(var(--text-scale) * 10px); color: var(--muted); }
+.pop-backdrop {
+  position: fixed; inset: 0; z-index: 60; background: color-mix(in srgb, var(--shadow) 45%, transparent);
+  backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+  animation: pop-fade 180ms cubic-bezier(.2, .7, .2, 1);
+}
+@keyframes pop-fade { from { opacity: 0; } to { opacity: 1; } }
+/* Full screen hides Gyrus's top bar and the other tiles; they stay mounted (their terminals just report 0x0). */
+.app[data-fullscreen] .topbar { display: none; }
+.app[data-fullscreen] .tile:not([data-view="fullscreen"]) { visibility: hidden; }
+html[data-motion="reduced"] .tile[data-view="popout"], html[data-motion="reduced"] .pop-backdrop { animation: none; }
+
+.tile:focus { outline: none; }
+
+/* Controls panel under the terminal (field tile in Terminal view, pop-out): dropdowns, Cancel and stats. You type in the terminal itself. */
+.tile-panel {
+  flex: none; display: flex; flex-direction: column; gap: 8px; margin-top: 6px; padding: 8px; border-radius: 8px;
+  background: var(--card); border: 1px solid var(--border);
+}
+/* The row wraps rather than clip: controls that don't fit go to the next line, and a dropdown alone on a line
+   narrower than itself shortens its value (Dropdown.css). The fitted stats (StatsText) take what's left of their line. */
+.ctl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.ctl-spacer { flex: 1; }
+.ctl-stats {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--muted); font-size: calc(var(--text-scale) * 12px); font-variant-numeric: tabular-nums;
+}
+.ctl-stats { position: relative; }
+.ctl-stats[data-fit] { flex: 1 1 0; text-align: right; }
+.ctl-stats[data-fit][data-own-line] { flex-basis: 100%; text-align: left; }
+/* One probe per stats line, measured off-layout: a 0x0 clipped box, so they never add scroll or shift the row. */
+.ctl-stats-probes { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
+.ctl-stats-probe { position: absolute; left: 0; top: 0; white-space: nowrap; }
+/* Full screen: the controls sit in the header and wrap onto more header lines before anything clips. */
+.fs-controls { display: flex; min-width: 0; flex: 0 1 auto; }
+.tile[data-view="fullscreen"] .tile-name { min-width: 48px; }
+.fs-controls .ctl-spacer { flex: none; width: 6px; }
+.ctl-cancel {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 6px; cursor: pointer;
+  font: inherit; font-size: calc(var(--text-scale) * 12px); font-weight: 600; color: var(--text); background: transparent; border: 1px solid var(--border);
+}
+.ctl-cancel:hover:not(:disabled) { color: var(--bright); border-color: var(--muted); }
+.ctl-cancel:disabled { opacity: 0.5; cursor: default; }
+.ctl-cancel:focus-visible { outline: 2px solid var(--accent); }
+/* Satellite: dish icon, muted when off, green when remote access is on. */
+.sat-chip { display: flex; align-items: center; justify-content: center; color: var(--muted); }
+.sat-chip[data-on] { color: var(--ok); }
+.sat-chip[data-pending] { position: relative; color: var(--warn); outline: 1px dashed var(--warn); outline-offset: -1px; }
+/* The breathing ring is drawn once on ::after, 3px around the chip, and only its opacity animates (like the tile pulse). */
+.sat-chip[data-pending]::after {
+  content: ""; position: absolute; inset: -3px; pointer-events: none; border-radius: 8px;
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--warn) 55%, transparent); opacity: 0; will-change: opacity;
+  animation: ctl-wait 1.6s ease-in-out infinite;
+}
+:root[data-corners="square"] .sat-chip[data-pending]::after { border-radius: 0; }
+html[data-motion="reduced"] .sat-chip[data-pending] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 55%, transparent); }
+html[data-motion="reduced"] .sat-chip[data-pending]::after { content: none; } /* the steady ring stands in */
+.sat-chip:disabled { opacity: 0.5; cursor: default; }
+.tile-restarting { color: var(--warn); font-size: calc(var(--text-scale) * 12px); white-space: nowrap; }
+
+/* ---- Styles (Settings > Appearance > Styles): html[data-frame|corners|density|alert], see settings/styles.ts ---- */
+/* Frame: thin = a 1px border; strip = no frame and a 4px strip in the project color across the top. */
+:root[data-frame="thin"] .tile:not([data-view="fullscreen"]) { border-width: 1px; padding: 0 4px 4px; }
+:root[data-frame="strip"] .tile:not([data-view="fullscreen"]) { border: none; padding: 4px 7px 7px; background: var(--card); }
+.tile::before { content: none; }
+:root[data-frame="strip"] .tile:not([data-view="fullscreen"])::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; z-index: 11; pointer-events: none;
+  background: var(--strip, var(--pc)); transition: background-color 180ms cubic-bezier(.2, .7, .2, 1);
+}
+:root[data-frame="strip"] .tile[data-alert]:not([data-view="fullscreen"]) { --strip: var(--glow); --alert-ring: 0 0 0 0 transparent; }
+:root[data-frame="strip"] .tile[data-alert="glow"]::before,
+:root[data-frame="strip"] .tile[data-alert="pulse"]::before { box-shadow: 0 2px 10px 1px color-mix(in srgb, var(--glow) 60%, transparent); }
+/* With the strip frame the alert lives on the strip: the tile itself doesn't animate (the focus bounce stays). */
+:root[data-frame="strip"] .tile[data-view="popout"][data-alert="pulse"] { animation: pop-in 220ms cubic-bezier(.34, 1.45, .64, 1); }
+:root[data-frame="strip"] .tile[data-alert="pulse"]:not([data-view="fullscreen"])::before {
+  box-shadow: 0 3px 14px 3px color-mix(in srgb, var(--glow) 60%, transparent); will-change: opacity;
+  animation: strip-pulse 1.6s ease-in-out infinite;
+}
+/* Opacity only, like the tile ring: the strip and its glow (the glow's peak size) fade between 40% and 100%. */
+@keyframes strip-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+html[data-motion="reduced"] .tile::before { transition: none; animation: none !important; }
+:root[data-motion="reduced"][data-frame="strip"] .tile[data-alert="pulse"]:not([data-view="fullscreen"])::before {
+  box-shadow: 0 2px 10px 1px color-mix(in srgb, var(--glow) 60%, transparent);
+}
+
+/* Your-turn alert: pulse is today's (pulses two minutes, then a steady ring); glow is the steady ring at once;
+   color changes only the frame to the warn (or permission) color. */
+:root[data-alert="glow"] .tile[data-alert="pulse"] { --alert-ring: 0 0 0 3px color-mix(in srgb, var(--glow) 60%, transparent); }
+:root[data-alert="glow"] .tile[data-alert="pulse"]::before { content: none; }
+:root[data-alert="glow"] .tile[data-view="popout"][data-alert="pulse"] { animation: pop-in 220ms cubic-bezier(.34, 1.45, .64, 1); }
+:root[data-alert="glow"][data-frame="strip"] .tile[data-alert]:not([data-view="fullscreen"]) { --alert-ring: 0 0 0 0 transparent; }
+:root[data-alert="glow"][data-frame="strip"] .tile[data-alert]::before { animation: none; }
+:root[data-alert="color"] .tile[data-alert] { --alert-ring: 0 0 0 0 transparent; border-color: var(--glow); }
+:root[data-alert="color"] .tile[data-alert="pulse"] { --glow: var(--warn); }
+:root[data-alert="color"] .tile[data-alert="glow"] { --glow: var(--warn); }
+:root[data-alert="color"] .tile[data-alert][data-state="permission"] { --glow: var(--err); }
+:root[data-alert="color"] .tile[data-view="popout"][data-alert="pulse"] { animation: pop-in 220ms cubic-bezier(.34, 1.45, .64, 1); }
+:root[data-alert="color"] .tile[data-alert]::before { animation: none !important; box-shadow: none !important; }
+
+/* Corners */
+:root[data-corners="square"] .tile, :root[data-corners="square"] .tile-body, :root[data-corners="square"] .tile-confirm,
+:root[data-corners="square"] .tile-panel, :root[data-corners="square"] .tile-swatch, :root[data-corners="square"] .chip,
+:root[data-corners="square"] .mode-seg, :root[data-corners="square"] .mode-chip, :root[data-corners="square"] .pill,
+:root[data-corners="square"] .ctl-cancel, :root[data-corners="square"] .sl-chip { border-radius: 0; }
+
+/* Density: roomy is about 25% more padding and header height */
+:root[data-density="roomy"] .tile:not([data-view="fullscreen"]) { padding-left: 9px; padding-right: 9px; padding-bottom: 9px; }
+:root[data-density="roomy"][data-frame="strip"] .tile:not([data-view="fullscreen"]) { padding-top: 6px; }
+:root[data-density="roomy"][data-frame="thin"] .tile:not([data-view="fullscreen"]) { padding-left: 5px; padding-right: 5px; padding-bottom: 5px; }
+:root[data-density="roomy"] .tile-head { padding: 10px 3px; }
+:root[data-density="roomy"] .tile-panel { padding: 10px; gap: 10px; }

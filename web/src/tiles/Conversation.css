@@ -1,0 +1,29 @@
+.convo { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--well); }
+.convo-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 14px; }
+.convo-empty { margin: auto; color: var(--muted); font-size: calc(var(--text-scale) * 12px); text-align: center; }
+.exchange { display: flex; flex-direction: column; gap: 6px; }
+.bubble {
+  align-self: flex-end; max-width: 85%; padding: 6px 10px; border-radius: 12px 12px 3px 12px; font-size: calc(var(--text-scale) * 13px);
+  color: var(--bright); background: color-mix(in srgb, var(--pc) 35%, var(--well)); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.tools-hidden { color: var(--muted); font-size: calc(var(--text-scale) * 11px); }
+.prose { color: var(--text); font-size: calc(var(--text-scale) * 13px); line-height: 1.55; overflow-wrap: anywhere; }
+.prose p { margin: 0 0 8px; }
+.prose p:last-child { margin-bottom: 0; }
+.prose code { font-family: var(--font-mono); font-size: calc(var(--text-scale) * 12px); padding: 1px 4px; border-radius: 4px; background: var(--card); color: var(--bright); }
+.prose pre { margin: 0 0 8px; padding: 8px 10px; border-radius: 6px; overflow-x: auto; background: var(--well); font: calc(var(--text-scale) * 12px) var(--font-mono); }
+.perm-card {
+  flex: none; margin: 0 8px 6px; padding: 8px 10px; border-radius: 8px; outline: none;
+  background: color-mix(in srgb, var(--err) 12%, var(--well)); border: 1px solid color-mix(in srgb, var(--err) 55%, transparent);
+}
+.perm-card:focus-visible { border-color: var(--err); }
+.perm-text { color: var(--bright); font-size: calc(var(--text-scale) * 12px); font-weight: 600; margin-bottom: 6px; max-height: 64px; overflow: auto; overflow-wrap: anywhere; }
+.perm-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.perm-actions kbd { font-size: calc(var(--text-scale) * 10px); opacity: 0.7; margin-right: 4px; }
+.convo-input { flex: none; padding: 6px 8px 8px; border-top: 1px solid var(--border); }
+.convo-input textarea {
+  width: 100%; box-sizing: border-box; resize: none; field-sizing: content; max-height: 96px; padding: 6px 8px; border-radius: 6px; font: inherit; font-size: calc(var(--text-scale) * 13px);
+  color: var(--bright); background: var(--page); border: 1px solid var(--border); outline: none;
+}
+.convo-input textarea:focus { border-color: var(--pc); }
+.convo-input textarea:disabled { opacity: 0.5; }

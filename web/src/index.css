@@ -1,0 +1,114 @@
+@import "./theme.css";
+
+/* Bundled terminal fonts (SIL OFL; texts in public/fonts). local() first so an installed copy wins; never loaded from the web. */
+@font-face { font-family: "Cascadia Code"; font-style: normal; font-weight: 400; font-display: swap;
+  src: local("Cascadia Code"), url("/fonts/CascadiaCode-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Cascadia Code"; font-style: normal; font-weight: 700; font-display: swap;
+  src: local("Cascadia Code Bold"), url("/fonts/CascadiaCode-Bold.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: local("JetBrains Mono"), url("/fonts/JetBrainsMono-Regular.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap;
+  src: local("JetBrains Mono Bold"), url("/fonts/JetBrainsMono-Bold.woff2") format("woff2"); }
+
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--page); color: var(--text); font-family: var(--font-ui); overflow: hidden; }
+
+/* Below the top bar: the sideline and the field. Padding and gap match FIELD_PAD / FIELD_GAP in field/fieldState.ts. */
+.stage { flex: 1; min-height: 0; display: flex; gap: 10px; padding: 10px; box-sizing: border-box; }
+.stage[data-dock="top"] { flex-direction: column; }
+/* The field: a CSS grid from the active layout (grid() in layout/layouts.ts). Tiles are placed by grid-area only,
+   so a move never changes their place in the DOM and their terminals are never recreated. */
+.field { flex: 1; min-width: 0; min-height: 0; display: grid; gap: 10px; position: relative; }
+/* Drag handles in the gaps between tiles (field/Dividers.tsx); the gap is 10px, so a handle never covers a tile. */
+.divider { position: absolute; z-index: 3; touch-action: none; border-radius: 3px; background: transparent; transition: background 0.12s; }
+.divider[data-axis="cols"] { cursor: col-resize; }
+.divider[data-axis="rows"] { cursor: row-resize; }
+.divider:hover, .divider:active, .divider:focus-visible { background: color-mix(in srgb, var(--accent) 55%, transparent); outline: none; }
+.divider:active { background: var(--accent); }
+.slot-empty {
+  display: grid; place-items: center; min-width: 0; min-height: 0; padding: 12px; text-align: center;
+  color: var(--muted); font-size: calc(var(--text-scale) * 13px); border: 1px dashed var(--border); border-radius: 10px;
+}
+/* A slot too small for a tile: barely there. */
+.slot-small { min-width: 0; min-height: 0; border-radius: 10px; border: 1px dashed color-mix(in srgb, var(--border) 45%, transparent); }
+
+
+.app { display: flex; flex-direction: column; height: 100%; }
+.topbar {
+  white-space: nowrap;
+  display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; flex: none;
+  background: var(--well); border-bottom: 1px solid var(--border);
+}
+/* the title-bar logo (scripts/make_icons.py) */
+.app-logo { width: 24px; height: 24px; flex: none; margin-right: -4px; }
+.app-name { color: var(--bright); font-weight: 700; }
+.app-version { color: var(--muted); font-weight: 400; font-size: calc(var(--text-scale) * 11px); margin-left: 4px; }
+.topbar-spacer { flex: 1; }
+.topbar kbd {
+  font-family: var(--font-mono); font-size: calc(var(--text-scale) * 10px); font-weight: 500; padding: 1px 5px;
+  border-radius: 4px; color: var(--muted); background: var(--well); border: 1px solid var(--border);
+}
+.waiting-pill {
+  display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 6px 0 10px; border-radius: 6px;
+  cursor: pointer; font: inherit; font-weight: 600; color: var(--bright); border: 1px solid;
+}
+.waiting-dot { width: 7px; height: 7px; border-radius: 4px; }
+.new-session {
+  display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 6px; cursor: pointer;
+  font: inherit; font-weight: 600; color: var(--on-accent); background: var(--accent); border: 1px solid var(--accent);
+}
+.new-session kbd { color: var(--on-accent); background: color-mix(in srgb, var(--on-accent) 15%, transparent); border-color: color-mix(in srgb, var(--on-accent) 25%, transparent); }
+
+/* Press feedback for every button: quick squash on :active, springy overshoot on release. */
+button {
+  transition: transform 220ms cubic-bezier(.34, 1.45, .64, 1), background-color 120ms, color 120ms;
+}
+button:active { transform: scale(.936); transition-duration: 60ms; }
+html[data-motion="reduced"] button, html[data-motion="reduced"] button:active { transition: none; transform: none; }
+
+.btn {
+  height: 26px; padding: 0 12px; border-radius: 6px; cursor: pointer; font: inherit; font-size: calc(var(--text-scale) * 12px); font-weight: 600;
+  color: var(--bright); background: var(--card); border: 1px solid var(--border);
+}
+.btn:hover { background: color-mix(in srgb, var(--card) 80%, var(--bright)); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btn-primary { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-danger { color: var(--on-err); background: var(--err); border-color: var(--err); }
+.btn-danger:hover { background: color-mix(in srgb, var(--err) 85%, var(--bright)); }
+
+/* Moves animate with View Transitions (field/motion.ts). A session's tile and chip share one name (--vtn), applied
+   only while a move runs. Values from the approved prototype, docs/design/prototypes/stage-dock.html. */
+html[data-moving] [data-vtn] { view-transition-name: var(--vtn); }
+/* Past MAX_MORPHING_TILES (field/motion.ts) the tiles are not named: the page cross-fades as one picture. Chips keep their names. */
+html[data-moving][data-vt-cheap] .tile[data-vtn] { view-transition-name: none; }
+/* Each session flies to its new spot with a slight overshoot (.18); the content crossfades on the way. A swap's two
+   sessions keep a stronger .225 (SWAP_EASE in field/motion.ts). */
+::view-transition-group(*) { animation-duration: 380ms; animation-timing-function: cubic-bezier(.34, 1.18, .5, 1); }
+::view-transition-image-pair(*) { border-radius: 9px; overflow: hidden; box-shadow: 0 12px 30px color-mix(in srgb, var(--shadow) 53%, transparent); }
+::view-transition-image-pair(root) { border-radius: 0; box-shadow: none; }
+/* Pictures are never scaled: the box animates and the content shows at its real size, anchored top-left and clipped
+   by the box, like a window being resized (a terminal reflows at its new size, so scaling either picture magnifies or
+   squashes the text). A quick crossfade swaps old for new. A session being minimized is the exception: shrinkCss() in
+   field/motion.ts scales its tile down as a whole. */
+::view-transition-image-pair(*) { background: var(--well); }
+::view-transition-old(*), ::view-transition-new(*) { width: 100%; height: 100%; object-fit: none; object-position: 0 0; animation-duration: 160ms; }
+::view-transition-image-pair(root) { background: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 300ms; }
+/* Swap: a card shuffle. The tile you moved lifts and tilts over the top; the one it trades with dips and dims under it. */
+@keyframes vt-lift { 0% { transform: none; } 45% { transform: scale(1.063) rotate(-1.44deg); box-shadow: 0 23px 54px color-mix(in srgb, var(--shadow) 80%, transparent); } 100% { transform: none; } }
+@keyframes vt-dip { 0% { transform: none; filter: none; } 45% { transform: scale(.892); filter: brightness(.64) saturate(.73); } 100% { transform: none; filter: none; } }
+/* Landing: a short glow in the project's color. It outranks the focus bounce and the alert pulse for its 520 ms. */
+@keyframes landed { 0% { box-shadow: 0 0 0 0 var(--pc); } 40% { box-shadow: 0 0 0 4px var(--pc), 0 0 22px var(--pc); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.tile[data-landed], .tile[data-landed][data-focused][data-alert], .sl-chip[data-landed], .sl-chip[data-landed][data-alert] { animation: landed 520ms ease-out; }
+
+/* Drag and drop: grab a tile by its header or a chip, drop it on a slot (or a field tile on the sideline). */
+.tile-head[draggable="true"], .sl-chip[draggable="true"] { cursor: grab; }
+.slot-drop { position: relative; z-index: 30; min-width: 0; min-height: 0; border-radius: 10px; }
+.slot-drop[data-drop] {
+  display: grid; place-items: center; font-weight: 700; font-size: calc(var(--text-scale) * 15px); color: var(--bright);
+  background: color-mix(in srgb, var(--accent) 18%, transparent); outline: 2px dashed var(--accent); outline-offset: -2px;
+}
+.slot-drop span { pointer-events: none; }
+.sideline[data-drop-hot] { outline: 2px dashed var(--accent); outline-offset: 2px; border-radius: 8px; }
+.tile[data-dragging], .sl-chip[data-dragging] { opacity: .45; }
