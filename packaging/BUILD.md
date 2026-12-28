@@ -47,14 +47,14 @@ afterwards as usual.
 ## Tool versions (last build)
 
 <!-- versions:start (written by build.ps1) -->
-- Gyrus: 1.0.41
+- Gyrus: 1.0.42
 - Python: 3.14.3
 - PyInstaller: 6.22.3
 - Node: v24.14.0, npm: 11.9.0
 - Installer tool: Inno Setup 6.7.3
-- Bundle size: 170.7 MB (178982399 bytes)
-- Installer: Gyrus-Setup-1.0.41.exe, 56 MB (58668182 bytes), sha256 7fb43c8fa672deb7695e8a8ded117763c1a464955a818acc52f868d36cb3381a
-- Built: 2026-12-28 00:24
+- Bundle size: 170.7 MB (178982455 bytes)
+- Installer: Gyrus-Setup-1.0.42.exe, 56 MB (58668076 bytes), sha256 90ea4dcb5b3e798829c1c32eb0e2b48c6ba719b04708c93061a54e4d0140bf2d
+- Built: 2026-12-28 00:55
 <!-- versions:end -->
 
 ## Layout
