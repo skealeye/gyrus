@@ -26,7 +26,8 @@ export const UNREADABLE_TEXT = "Couldn't read last time's sessions. They're kept
 
 /** The spawn's resume object for a record: its conversation and the settings it ran with. */
 export function resumeOf(s: SavedSession): ResumeSpec {
-  return { id: s.claudeId ?? "", ...(s.model ? { model: s.model } : {}), ...(s.effort ? { effort: s.effort } : {}), verbose: s.verbose };
+  return { id: s.claudeId ?? "", ...(s.model ? { model: s.model } : {}), ...(s.effort ? { effort: s.effort } : {}), verbose: s.verbose,
+    ...(s.autoResume === false ? { autoResume: false } : {}) };
 }
 
 /**
@@ -195,7 +196,8 @@ export function readRestore(raw: unknown): SavedSession[] | "unreadable" {
     const slot = typeof s.slot === "number" && Number.isInteger(s.slot) && s.slot >= 0 ? s.slot : null;
     return [{ cwd: s.cwd, name: typeof s.name === "string" ? s.name : "", claudeId: strOrNull(s.claudeId), model: strOrNull(s.model),
       effort: strOrNull(s.effort), verbose: s.verbose === true, slot, minimized: s.minimized === true, pinned: s.pinned === true,
-      ...(s.asleep === true ? { asleep: true, sleptAt: typeof s.sleptAt === "number" && Number.isFinite(s.sleptAt) ? s.sleptAt : null } : {}) }];
+      ...(s.asleep === true ? { asleep: true, sleptAt: typeof s.sleptAt === "number" && Number.isFinite(s.sleptAt) ? s.sleptAt : null } : {}),
+      ...(s.autoResume === false ? { autoResume: false } : {}) }];
   });
 }
 

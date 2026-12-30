@@ -11,18 +11,23 @@ from pathlib import Path
 
 # Each hook starts a Python process (~0.5 s), so only events that fire about once per turn are used.
 # PreToolUse (fires before every tool call) waits for the permission-card plan to find a cheaper route.
-HOOK_EVENTS = ("SessionStart", "UserPromptSubmit", "Stop", "Notification",
+# StopFailure (a turn ended on an API error) is rare; Gyrus watches it for the usage limit (auto-resume).
+HOOK_EVENTS = ("SessionStart", "UserPromptSubmit", "Stop", "StopFailure", "Notification",
                "SubagentStart", "SubagentStop", "SessionEnd")
 
 
-def write_session_settings(sid: str, home: Path, bridge_command: list[str]) -> Path:
-    """bridge_command: gyrus.frozen.hook_command(...), the program to run; the mode and session id follow."""
+def write_session_settings(sid: str, home: Path, bridge_command: list[str], auto_resume: bool = True) -> Path:
+    """bridge_command: gyrus.frozen.hook_command(...), the program to run; the mode and session id follow.
+    auto_resume False turns Claude Code's own automatic continue at the usage limit off for this session. (Claude Code
+    honours it from this file, read at launch only; on, the key is left out, so its default or the user's own applies.)"""
     bridge = " ".join(f'"{part}"' for part in bridge_command)  # Claude runs hooks through bash: unquoted backslashes get eaten
     hook = {"hooks": [{"type": "command", "command": f"{bridge} hook {sid}"}]}
     settings = {
         "hooks": {event: [hook] for event in HOOK_EVENTS},
         "statusLine": {"type": "command", "command": f"{bridge} statusline {sid}"},
     }
+    if not auto_resume:
+        settings["autoContinueAtUsageLimit"] = False
     folder = home / "sessions" / sid
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / "settings.json"

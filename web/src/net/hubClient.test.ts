@@ -39,6 +39,29 @@ describe("HubClient", () => {
     expect(JSON.parse(sock.sent[1])).toMatchObject({ t: "spawn", resume: "continue" });
   });
 
+  it("spawn sends autoResume false only when the switch is off (explicit, or in the resume spec)", async () => {
+    const { sock, client } = setup();
+    void client.spawn("D:/x", 80, 24);
+    void client.spawn("D:/x", 80, 24, "continue", false);
+    void client.spawn("D:/x", 80, 24, { id: "c1", autoResume: false });
+    void client.spawn("D:/x", 80, 24, { id: "c1", autoResume: false }, true);
+    await Promise.resolve();
+    const sent = sock.sent.map((s) => JSON.parse(s));
+    expect(sent[0]).not.toHaveProperty("autoResume");
+    expect(sent[1]).toMatchObject({ resume: "continue", autoResume: false });
+    expect(sent[2]).toMatchObject({ resume: "c1", autoResume: false });
+    expect(sent[3]).not.toHaveProperty("autoResume");
+  });
+
+  it("controls carry the auto-resume switch and wait; bad values read as none", () => {
+    const { sock, client } = setup();
+    const got: unknown[] = [];
+    client.onControls("a", (c) => got.push([c.autoResume, c.resumeAt, c.resumeBy, c.resumeNote]));
+    sock.receive({ t: "controls", sid: "a", pending: {}, remote: false, verbose: false, autoResume: false, resumeAt: 1700000000, resumeBy: "gyrus", resumeNote: null });
+    sock.receive({ t: "controls", sid: "a", pending: {}, remote: false, verbose: false, autoResume: true, resumeAt: "x", resumeBy: "who", resumeNote: "draft" });
+    expect(got).toEqual([[false, 1700000000, "gyrus", null], [true, null, null, "draft"]]);
+  });
+
   it("output is routed only to its sid's listener", () => {
     const { sock, client } = setup();
     const a: string[] = [];
@@ -265,7 +288,8 @@ describe("HubClient limits, stats, controls", () => {
     client.onControls("a", (c) => ctl.push(c));
     client.onStats("b", (s) => stats.push(s));
     expect(stats).toEqual([{ model_id: "m", model_name: "Opus", effort: "high", tokens_in: 1, tokens_out: 2, context_pct: 3, cost_usd: 0.5, share_5h: null }]);
-    expect(ctl).toEqual([{ pending: { model: "sonnet" }, waiting: null, restarting: false, remote: true, verbose: false }]);
+    expect(ctl).toEqual([{ pending: { model: "sonnet" }, waiting: null, restarting: false, remote: true, verbose: false,
+      autoResume: true, resumeAt: null, resumeBy: null, resumeNote: null }]);
   });
 
   it("reports a session restart (verbose) to onRestarted, and the restarting flag in controls", () => {

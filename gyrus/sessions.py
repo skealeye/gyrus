@@ -51,6 +51,12 @@ def valid_session(x) -> dict | None:
         if at is not None and (isinstance(at, bool) or not isinstance(at, (int, float)) or at < 0):
             return None
         rec["asleep"], rec["sleptAt"] = True, at
+    # Auto-resume (v1.0.43) is on unless a record says false; only that is written.
+    auto = x.get("autoResume", True)
+    if not isinstance(auto, bool):
+        return None
+    if not auto:
+        rec["autoResume"] = False
     return rec
 
 

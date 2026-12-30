@@ -47,14 +47,15 @@ export function asleepOrder(items: readonly { key: number; sleptAt: number | nul
     .map((x) => x.key);
 }
 
-export type ChipAction = "open" | "sleep" | "close" | "wake" | "fresh";
-export type ChipMenuEntry = { id: ChipAction; label: string; divider?: boolean };
+export type ChipAction = "open" | "sleep" | "close" | "wake" | "fresh" | "autoresume";
+export type ChipMenuEntry = { id: ChipAction; label: string; divider?: boolean; checkbox?: boolean; checked?: boolean };
 
-/** A sideline tab's right-click menu. */
-export function chipMenu(asleep: boolean): ChipMenuEntry[] {
+/** A sideline tab's right-click menu. `autoResume`: the tab's Auto-resume switch (v1.0.43), shown as a checkbox. */
+export function chipMenu(asleep: boolean, autoResume = true): ChipMenuEntry[] {
+  const auto: ChipMenuEntry = { id: "autoresume", label: "Auto-resume", divider: true, checkbox: true, checked: autoResume };
   return asleep
-    ? [{ id: "wake", label: "Wake" }, { id: "fresh", label: "Wake fresh" }, { id: "close", label: "Close tab", divider: true }]
-    : [{ id: "open", label: "Open" }, { id: "sleep", label: "Sleep" }, { id: "close", label: "Close session", divider: true }];
+    ? [{ id: "wake", label: "Wake" }, { id: "fresh", label: "Wake fresh" }, auto, { id: "close", label: "Close tab", divider: true }]
+    : [{ id: "open", label: "Open" }, { id: "sleep", label: "Sleep" }, auto, { id: "close", label: "Close session", divider: true }];
 }
 
 /** Why a manual Sleep (or a sideline Close session) asks first, as "<name> …", or null when it needn't. */

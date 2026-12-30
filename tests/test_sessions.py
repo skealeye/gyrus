@@ -138,3 +138,12 @@ def test_asleep_without_a_time_is_kept_with_none(tmp_path):
     st = SessionStore(tmp_path / "s.json")
     st.save([rec(asleep=True)])
     assert st.load()["sessions"][0]["sleptAt"] is None
+
+
+def test_valid_session_keeps_auto_resume_off_only():
+    from gyrus.sessions import valid_session
+    base = {"cwd": "C:/w", "name": "w"}
+    assert valid_session({**base, "autoResume": False})["autoResume"] is False
+    assert "autoResume" not in valid_session({**base, "autoResume": True})
+    assert "autoResume" not in valid_session(base)
+    assert valid_session({**base, "autoResume": "no"}) is None

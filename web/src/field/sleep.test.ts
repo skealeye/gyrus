@@ -64,11 +64,15 @@ describe("asleepOrder", () => {
 });
 
 describe("chipMenu", () => {
-  it("awake: Open, Sleep, then Close session after a divider", () => {
-    expect(chipMenu(false).map((e) => [e.id, e.label, !!e.divider])).toEqual([["open", "Open", false], ["sleep", "Sleep", false], ["close", "Close session", true]]);
+  it("awake: Open, Sleep, Auto-resume, then Close session after a divider", () => {
+    expect(chipMenu(false).map((e) => [e.id, e.label, !!e.divider])).toEqual([["open", "Open", false], ["sleep", "Sleep", false], ["autoresume", "Auto-resume", true], ["close", "Close session", true]]);
   });
-  it("asleep: Wake, Wake fresh, then Close tab after a divider", () => {
-    expect(chipMenu(true).map((e) => [e.id, e.label, !!e.divider])).toEqual([["wake", "Wake", false], ["fresh", "Wake fresh", false], ["close", "Close tab", true]]);
+  it("asleep: Wake, Wake fresh, Auto-resume, then Close tab after a divider", () => {
+    expect(chipMenu(true).map((e) => [e.id, e.label, !!e.divider])).toEqual([["wake", "Wake", false], ["fresh", "Wake fresh", false], ["autoresume", "Auto-resume", true], ["close", "Close tab", true]]);
+  });
+  it("Auto-resume is a checkbox showing the switch (on unless off)", () => {
+    expect(chipMenu(false).find((e) => e.id === "autoresume")).toMatchObject({ checkbox: true, checked: true });
+    expect(chipMenu(true, false).find((e) => e.id === "autoresume")).toMatchObject({ checkbox: true, checked: false });
   });
 });
 

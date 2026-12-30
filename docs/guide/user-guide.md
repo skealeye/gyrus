@@ -80,7 +80,7 @@ When the window is narrow, the sideline moves to a row across the top.
 | ⧉ Pop out | Shows the tile large, over a dimmed field. |
 | ⛶ Full screen | The tile fills the whole window. |
 | ✕ Dismiss | Shown on **Your turn**: clears the alert without answering. |
-| ⋯ More | Buttons that don't fit in a narrow header, plus **Sleep**. |
+| ⋯ More | Buttons that don't fit in a narrow header, plus **Auto-resume** and **Sleep**. |
 | ✕ Close session | At the far right, set apart. Ends Claude in this tile. |
 
 When a tile is narrow, its buttons move into the ⋯ menu one by one, so the header never wraps. Close always stays.
@@ -143,7 +143,7 @@ Each session in the sideline is a small tab with its project color, its name and
 
 - **Click** a tab to bring the session onto the field.
 - **Drag** a tab onto a slot on the field.
-- **Right-click** a tab for **Open**, **Sleep** and **Close session**.
+- **Right-click** a tab for **Open**, **Sleep**, **Auto-resume** and **Close session**.
 - Hover a tab to see its status and how many agents are running.
 
 Show or hide the sideline with the title-bar toggle or `Ctrl+Shift+B`. Gyrus remembers which you chose.
@@ -155,7 +155,7 @@ Every running session uses a few hundred MB of memory. Sleeping a session closes
 - **To sleep a session:** choose **Sleep** from a tile's ⋯ menu or from a sideline tab's right-click menu. If Claude is working, waiting for permission, or has agents running, Gyrus asks first ("Claude is working — sleep anyway?").
 - Sleeping tabs sit under **Asleep** at the bottom of the sideline, newest first. Each shows a moon and how long it has slept (`40m`, `2h`, `3d`).
 - **Click** a sleeping tab to wake it. Claude starts again with the same conversation and the session comes onto the field.
-- **Right-click** a sleeping tab for **Wake**, **Wake fresh** (a new conversation in the same folder) and **Close tab**.
+- **Right-click** a sleeping tab for **Wake**, **Wake fresh** (a new conversation in the same folder), **Auto-resume** and **Close tab**.
 - Sleeping tabs stay asleep when you close and reopen Gyrus.
 
 If a sleeping session's conversation can no longer be found, waking it says so and offers **Wake fresh**.
@@ -166,7 +166,19 @@ If a sleeping session's conversation can no longer be found, waking it says so a
 
 A minimized session that has been idle for a while is put to sleep on its own. The default is 30 minutes. Change it, or turn it off, in **Settings › Sessions & startup › Put idle sessions to sleep after** (15 min, 30 min, 1 h, 2 h or Off).
 
-Auto-sleep only takes sessions that are in the sideline and idle: never one that is working, waiting for you or running agents. The time counts from when the session went idle or left the field, whichever was later.
+Auto-sleep only takes sessions that are in the sideline and idle: never one that is working, waiting for you or running agents. The time counts from when the session went idle or left the field, whichever was later. A session waiting to auto-resume is never put to sleep.
+
+## Auto-resume after a usage limit
+
+When a session stops because your 5-hour or weekly usage limit is reached, it carries on by itself once the limit resets, picking up where it stopped. Long work keeps going while you are away.
+
+- While it waits, the tile's status says when: **Resuming at 3:45pm**, or **Resuming Tue 9:00am** when the reset isn't today.
+- Claude Code does the normal case itself. If it gives up (the PC slept through the reset, or the weekly reset is more than a day away), Gyrus types `resume` into the session at the reset instead.
+- Gyrus only does that if the session is idle and its prompt is empty. If you have text in the prompt, or Claude is busy, it doesn't, and the tile says so (for example **Didn't resume: text in the prompt**).
+- Typing anything into the session cancels Gyrus's resume: you are there, so it is yours to continue.
+- Sleeping and closed sessions are never woken.
+
+**Auto-resume** is on for every session. Turn it off for one session from its tile's ⋯ menu or its sideline tab's right-click menu (a sleeping tab too). The choice is kept across restarts of Gyrus, restarts of the session, and Sleep. Turned off while Claude is already waiting, Gyrus cancels the wait (with Esc, once the prompt is empty).
 
 # Layouts and arranging
 

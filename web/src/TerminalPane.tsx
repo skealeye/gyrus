@@ -42,8 +42,8 @@ const HIGHLIGHT_MS = 1800;
  * `resume`: "continue" or a conversation to resume by id. `autoFocus` false: a restored tile that isn't the focused one.
  * `deadlineMs`: a spawn not answered by then fails as a start failure (a restored tile must not wait forever).
  */
-export function TerminalPane({ client, cwd, resume, autoFocus = true, deadlineMs, onSpawned, onFailed, onFinder, onScreen }: {
-  client: HubClient; cwd: string; resume?: "continue" | ResumeSpec; autoFocus?: boolean; deadlineMs?: number; onSpawned?: (sid: string) => void; onFailed?: (err: Error) => void;
+export function TerminalPane({ client, cwd, resume, autoResume, autoFocus = true, deadlineMs, onSpawned, onFailed, onFinder, onScreen }: {
+  client: HubClient; cwd: string; resume?: "continue" | ResumeSpec; autoResume?: boolean; autoFocus?: boolean; deadlineMs?: number; onSpawned?: (sid: string) => void; onFailed?: (err: Error) => void;
   onFinder?: (find: Finder | null) => void;
   onScreen?: (read: ScreenReader | null) => void; // the live screen's rows, for the snippet guard (screen.ts)
 }) {
@@ -72,6 +72,7 @@ export function TerminalPane({ client, cwd, resume, autoFocus = true, deadlineMs
   const autoFocusRef = useRef(autoFocus);
   const deadlineRef = useRef(deadlineMs);
   const resumeRef = useRef(resume); // fixed for the life of this pane; a restart mounts a new one
+  const autoResumeRef = useRef(autoResume); // v1.0.43: false starts the session with Auto-resume off
   // A clicked link's menu (Open / Go to folder / Copy), at the click.
   const [linkMenu, setLinkMenu] = useState<{ at: { x: number; y: number }; target: string; cwd: string | null; info: LinkInfo } | null>(null);
 
@@ -230,7 +231,7 @@ export function TerminalPane({ client, cwd, resume, autoFocus = true, deadlineMs
       // reaches the hub (otherwise dev builds would start two sessions).
       const spawnTimer = setTimeout(() => {
         const first = { cols: Math.max(term.cols, 80), rows: Math.max(term.rows, 24) };
-        const spawn = client.spawn(cwd, first.cols, first.rows, resumeRef.current);
+        const spawn = client.spawn(cwd, first.cols, first.rows, resumeRef.current, autoResumeRef.current);
         const stopLate = (id: string) => client.release(id); // started after its tile gave up
         (deadlineRef.current ? spawnWithin(spawn, deadlineRef.current, stopLate) : spawn).then(
           (id) => {

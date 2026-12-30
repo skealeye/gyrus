@@ -65,6 +65,7 @@ export interface TileProps {
   woke?: boolean; // woken from sleep: a failed resume shows "Can't reopen this session" with Wake fresh
   onSleep?: () => void; // ⋯ › Sleep (already confirmed when busy): Claude exits, the tab stays in the sideline asleep
   onWakeFresh?: () => void; // the gray tile's Wake fresh: a new session in the same folder
+  autoResume?: boolean; // v1.0.43: false = its first session starts with Auto-resume off (a restore or a wake)
 }
 
 /** What a tile calls back, per session: the App keeps one stable set per key so a memoised Tile does not re-render for them. */
@@ -90,7 +91,7 @@ const DEFAULT_W: Partial<Record<string, number>> = { mode: 52, agents: 40 }; // 
 const AGENTS_TITLE = "Agents working in this session";
 const sameIds = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
-function TileView({ client, cwd, name, color, focused, view = "grid", area, pinned, onBench, onPin, onView, waiting, onJumpWaiting, onFocusTile, onFinder, onSid, onRename, onRecolor, onOpenFolder, onClose, tileKey, vtn, drag, covered, restored, resume, autoFocus, onSpawnFailed, onPickFolder, onOpenSettings, woke, onSleep, onWakeFresh }: TileProps) {
+function TileView({ client, cwd, name, color, focused, view = "grid", area, pinned, onBench, onPin, onView, waiting, onJumpWaiting, onFocusTile, onFinder, onSid, onRename, onRecolor, onOpenFolder, onClose, tileKey, vtn, drag, covered, restored, resume, autoFocus, onSpawnFailed, onPickFolder, onOpenSettings, woke, onSleep, onWakeFresh, autoResume }: TileProps) {
   const [sid, setSid] = useState<string | null>(null);
   const [status, setStatus] = useState<SessionStatus | null>(null);
   const [stats, setStats] = useState<SessionStats | null>(null);
@@ -106,6 +107,7 @@ function TileView({ client, cwd, name, color, focused, view = "grid", area, pinn
   const [failed, setFailed] = useState<string | null>(null); // a restored session that can't reopen: why
   // What Restart resumes: this tile's own conversation by id when known, so a sibling in the folder is never picked up.
   const [restartWith, setRestartWith] = useState<"continue" | ResumeSpec>("continue");
+  const [restartAuto, setRestartAuto] = useState(true); // the Auto-resume switch a Restart keeps
   const renameDone = useRef(false);
   const benched = area === undefined && view === "grid";
   // Header buttons a narrow header has no room for go into the ⋯ menu (headerFit.ts): measured, not guessed.
@@ -161,13 +163,15 @@ function TileView({ client, cwd, name, color, focused, view = "grid", area, pinn
   const ended = !!status?.ended;
   const pulseFor = pulseSeconds(useSettings().settings.pulse);
   // The tile re-renders when its alert level changes, not every second: the clock is read through a selector.
-  const alert = useClock((now) => (status ? alertLevel(status, now, pulseFor) : "none"));
+  const resumeWait = typeof controls?.resumeAt === "number" || !!controls?.resumeBy; // waiting out a usage limit: nothing to answer
+  const alert = useClock((now) => (status && !resumeWait ? alertLevel(status, now, pulseFor) : "none"));
   const close = () => {
     if (sid) client.release(sid); // kills it if alive, and the hub forgets the sid
     onClose();
   };
   const restart = () => {
     setRestartWith(restartResume(sid ? client.claudeId(sid) : undefined)); // read before the sid is forgotten
+    setRestartAuto(controls ? controls.autoResume !== false : autoResume !== false);
     if (sid) client.release(sid); // the new session gets a new sid; the old one's hub state goes now
     setSid(null);
     setStatus(null);
@@ -330,7 +334,10 @@ function TileView({ client, cwd, name, color, focused, view = "grid", area, pinn
         return [{ id, icon: <SpyIcon size={12} />, label: menuLabel(agents.length), onSelect: pick(() => setAgentsAt(more)) }]; // the open menu's ⋯ button
     }
   });
-  if (alwaysMore) menuItems.push({ id: "sleep", icon: "☾", label: "Sleep", divider: menuItems.length > 0, disabled: !sid, onSelect: pick(sleepSession) });
+  const autoOn = controls ? controls.autoResume !== false : autoResume !== false;
+  if (alwaysMore) menuItems.push({ id: "autoresume", icon: "↻", label: "Auto-resume", role: "menuitemcheckbox", checked: autoOn, divider: menuItems.length > 0,
+    disabled: !live, onSelect: pick(() => { control("autoresume", autoOn ? "off" : "on"); restoreTerminal("action"); }) });
+  if (alwaysMore) menuItems.push({ id: "sleep", icon: "☾", label: "Sleep", disabled: !sid, onSelect: pick(sleepSession) });
   const toggleAgents = (el: HTMLElement) => setAgentsAt((a) => (a ? null : el));
   const closeAgents = (reason: ListCloseReason) => {
     setAgentsAt(null);
@@ -363,7 +370,7 @@ function TileView({ client, cwd, name, color, focused, view = "grid", area, pinn
         ) : (
           <span className="tile-name" title={cwd}>{name}</span>
         )}
-        {!failed && <StatusPill status={status} />}
+        {!failed && <StatusPill status={status} controls={controls} />}
         {!failed && (
           <AgentChip count={agents.length} title={AGENTS_TITLE} open={agentsAt?.dataset.hb === "agents"}
             hide={view !== "fullscreen" && !shows("agents")} onClick={(e) => toggleAgents(e.currentTarget)} />
@@ -446,7 +453,7 @@ function TileView({ client, cwd, name, color, focused, view = "grid", area, pinn
         </div>
       )}
       <div className="tile-body" onPointerDown={focus} onFocus={focus}>
-        <div className="tile-term"><TerminalPane key={gen} client={client} cwd={cwd} resume={gen > 0 ? restartWith : resume}
+        <div className="tile-term"><TerminalPane key={gen} client={client} cwd={cwd} resume={gen > 0 ? restartWith : resume} autoResume={gen > 0 ? restartAuto : autoResume}
           deadlineMs={(restored || woke) && gen === 0 ? SPAWN_DEADLINE_MS : undefined} autoFocus={gen > 0 || autoFocus !== false} onSpawned={spawned} onFailed={spawnFailed} onFinder={onFinder} onScreen={onScreen} /></div>
         {resume && gen === 0 && !sid && !failed && (
           <div className="tile-resuming" role="status"><span>Resuming conversation…</span></div>

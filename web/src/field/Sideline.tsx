@@ -10,9 +10,9 @@ import { busyReason, chipMenu, sleepAge, type ChipAction } from "./sleep";
 import { ChipConfirm } from "./ChipConfirm";
 import "./Sideline.css";
 
-export interface ChipInfo { key: number; name: string; color: string; status: SessionStatus | null; agents?: number; vtn?: string }
+export interface ChipInfo { key: number; name: string; color: string; status: SessionStatus | null; agents?: number; vtn?: string; autoResume?: boolean }
 /** A sleeping tab (v1.0.37): no session, only what waking it needs; `sleptAt` is Unix ms. */
-export interface SleeperInfo { key: number; name: string; color: string; sleptAt: number | null }
+export interface SleeperInfo { key: number; name: string; color: string; sleptAt: number | null; autoResume?: boolean }
 
 /** What the sideline's tab menus do. */
 export interface SidelineActions {
@@ -21,9 +21,10 @@ export interface SidelineActions {
   onCloseSession: (key: number) => void; // already confirmed when busy
   onWake: (key: number, fresh: boolean) => void;
   onCloseTab: (key: number) => void; // a sleeping tab: nothing to stop
+  onAutoResume: (key: number, on: boolean) => void; // the tab's Auto-resume switch (v1.0.43)
 }
 
-const ICONS: Record<ChipAction, string> = { open: "↑", sleep: "☾", close: "✕", wake: "☀", fresh: "＋" };
+const ICONS: Record<ChipAction, string> = { open: "↑", sleep: "☾", close: "✕", wake: "☀", fresh: "＋", autoresume: "↻" };
 
 /** Drag and drop on the sideline: chips are grabbed; a field tile dropped here goes back to the sideline. */
 export interface SidelineDrag {
@@ -65,8 +66,10 @@ export function Sideline({ dock, open, chips, sleepers = [], actions, drag }: {
     setConfirm(null);
     setMenu({ key, asleep, x: e.clientX, y: e.clientY });
   };
+  const autoOf = (m: MenuAt) => (m.asleep ? sleepers.find((s) => s.key === m.key) : chips.find((c) => c.key === m.key))?.autoResume !== false;
   const act = (m: MenuAt, id: ChipAction) => {
     setMenu(null);
+    if (id === "autoresume") return actions.onAutoResume(m.key, !autoOf(m));
     if (id === "wake" || id === "fresh") return actions.onWake(m.key, id === "fresh");
     if (id === "open") return actions.onPromote(m.key);
     if (m.asleep) return actions.onCloseTab(m.key);
@@ -78,9 +81,11 @@ export function Sideline({ dock, open, chips, sleepers = [], actions, drag }: {
     setConfirm({ key: m.key, kind: id === "sleep" ? "sleep" : "close", x: m.x, y: m.y,
       text: `${c.name} ${why}. ${id === "sleep" ? "Sleep it anyway? Claude stops." : "Stop it and close the session?"}` });
   };
-  const items: HeadMenuItem[] = menu ? chipMenu(menu.asleep).map((e) => ({
+  const items: HeadMenuItem[] = menu ? chipMenu(menu.asleep, autoOf(menu)).map((e): HeadMenuItem => ({
     id: e.id, icon: ICONS[e.id], label: e.label, divider: e.divider, onSelect: () => act(menu, e.id),
-    disabled: e.id === "sleep" && !chips.find((c) => c.key === menu.key)?.status, // still starting: nothing to sleep yet
+    ...(e.checkbox ? { role: "menuitemcheckbox", checked: !!e.checked } : {}),
+    // still starting: nothing to sleep yet, nor a session to switch
+    disabled: (e.id === "sleep" || (e.id === "autoresume" && !menu.asleep)) && !chips.find((c) => c.key === menu.key)?.status,
   })) : [];
   return (
     <aside className="sideline" data-dock={dock} data-open={open ? "" : undefined} aria-label="Minimized sessions" aria-hidden={!open} inert={!open}

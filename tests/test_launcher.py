@@ -71,3 +71,13 @@ def test_session_env_sets_path_when_missing():
 
 def test_session_env_no_extra_unchanged():
     assert launcher.session_env({"Path": r"C:\x"}) == {"Path": r"C:\x"}
+
+
+def test_claude_argv_auto_resume_off_goes_in_the_settings_file(monkeypatch, tmp_path):
+    import json
+    monkeypatch.setattr(launcher, "resolve_claude", lambda: "C:/x/claude.exe")
+    launcher.claude_argv("s1", "D:/Git/Gyrus", tmp_path, auto_resume=False)
+    data = json.loads((tmp_path / "sessions" / "s1" / "settings.json").read_text())
+    assert data["autoContinueAtUsageLimit"] is False
+    launcher.claude_argv("s1", "D:/Git/Gyrus", tmp_path)
+    assert "autoContinueAtUsageLimit" not in json.loads((tmp_path / "sessions" / "s1" / "settings.json").read_text())

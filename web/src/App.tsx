@@ -53,7 +53,8 @@ import { ClaudeNeeded } from "./claude/ClaudeNeeded";
 /** `saved`: a restored tile that couldn't reopen keeps its record in the restore file until removed or replaced. */
 /** A sleeping tab (v1.0.37): `saved` with asleep set; it has no Tile and no session, and isn't in the field placement. */
 /** `woke`: woken from sleep (a failed resume is a gray tile offering Wake fresh; `wokeFrom` is its sleep record). */
-interface TileSpec { key: number; cwd: string; name: string; restored?: boolean; resume?: ResumeSpec; gen?: number; saved?: SavedSession; woke?: boolean; wokeFrom?: SavedSession }
+/** `autoOff`: a restored record with Auto-resume off but no conversation to resume (so no `resume` to carry it). */
+interface TileSpec { key: number; cwd: string; name: string; restored?: boolean; resume?: ResumeSpec; gen?: number; saved?: SavedSession; woke?: boolean; wokeFrom?: SavedSession; autoOff?: boolean }
 const isAsleep = (t: TileSpec) => t.saved?.asleep === true;
 /** A waking tab's record until its session starts (so a quit meanwhile keeps it): awake now; `fresh` drops the conversation. */
 function wakingRecord(rec: SavedSession, fresh: boolean): SavedSession {
@@ -102,6 +103,8 @@ export default function App() {
   const [agentsBySid, setAgentsBySid] = useState<Record<string, AgentRow[]>>({}); // sessions with agents working
   const [agentsAt, setAgentsAt] = useState<HTMLElement | null>(null); // the top bar's open agents list: its chip
   const [remoteBySid, setRemoteBySid] = useState<Record<string, boolean>>({});
+  // Auto-resume (v1.0.43) per live session: the switch, and whether it waits for a usage limit to reset.
+  const [resumeBySid, setResumeBySid] = useState<Record<string, { on: boolean; waiting: boolean }>>({});
   const sidByKey = useRef(new Map<number, string>());
   const finders = useRef(new Map<number, Finder>()); // each mounted terminal's scrollback search
   const live = useRef<TileCalls | null>(null); // the current handlers; each tile gets a stable set that calls them (tileFns)
@@ -516,7 +519,12 @@ export default function App() {
   }, [client, takeSummaries]);
   useEffect(() => {
     if (!client) return;
-    return client.onAnyControls((sid, c) => setRemoteBySid((prev) => (prev[sid] === c.remote ? prev : { ...prev, [sid]: c.remote })));
+    return client.onAnyControls((sid, c) => {
+      setRemoteBySid((prev) => (prev[sid] === c.remote ? prev : { ...prev, [sid]: c.remote }));
+      const on = c.autoResume !== false;
+      const waiting = typeof c.resumeAt === "number" || !!c.resumeBy;
+      setResumeBySid((prev) => (prev[sid]?.on === on && prev[sid]?.waiting === waiting ? prev : { ...prev, [sid]: { on, waiting } }));
+    });
   }, [client]);
 
   /** A session that is gone (closed, or replaced by a restart): drop what Catch up kept for it. */
@@ -591,11 +599,13 @@ export default function App() {
     client.sleep(sid).then((r) => {
       if (!r) { client.release(sid); return; } // the hub didn't take it: make sure it ends all the same (quiet if unknown)
       if (!placed) { // answered before the tab went to sleep: the record move() puts in carries it
-        Object.assign(rec, { claudeId: r.claudeId ?? rec.claudeId, model: r.model, effort: r.effort, verbose: r.verbose });
+        Object.assign(rec, { claudeId: r.claudeId ?? rec.claudeId, model: r.model, effort: r.effort, verbose: r.verbose },
+          r.autoResume === false ? { autoResume: false } : {});
         return;
       }
       setTiles((ts) => ts.map((x) => (x.key === key && x.saved?.asleep && x.saved.sleptAt === sleptAt
-        ? { ...x, saved: { ...x.saved, claudeId: r.claudeId ?? x.saved.claudeId, model: r.model, effort: r.effort, verbose: r.verbose } } : x)));
+        ? { ...x, saved: { ...x.saved, claudeId: r.claudeId ?? x.saved.claudeId, model: r.model, effort: r.effort, verbose: r.verbose,
+          ...(r.autoResume === false ? { autoResume: false } : {}) } } : x)));
     });
     const dropSid = <T,>(prev: Record<string, T>) => {
       if (!(sid in prev)) return prev;
@@ -835,7 +845,8 @@ export default function App() {
     }
     restoredFocus.current = plan.focus;
     setTiles(plan.tiles.map((t) => (t.asleep ? { key: t.key, cwd: t.cwd, name: t.name, saved: t.asleep }
-      : { key: t.key, cwd: t.cwd, name: t.name, restored: true, resume: t.resume ? resumeOf(t.resume) : undefined })));
+      : { key: t.key, cwd: t.cwd, name: t.name, restored: true, resume: t.resume ? resumeOf(t.resume) : undefined,
+        ...(restoreRead.saved[t.key]?.autoResume === false ? { autoOff: true } : {}) })));
     const n = slotCountRef.current;
     let p = pinRestored(seatRestored(cleared(placementRef.current), plan.open, n), plan.pinned);
     if (plan.focus !== null) {
@@ -1161,19 +1172,20 @@ export default function App() {
     }
     for (const k of [...m.keys()]) if (!awakeTiles.some((t) => t.key === k)) m.delete(k);
   }, [awakeTiles, placement]);
-  const autoSleepRef = useRef({ statuses, agentCounts, sleepKey });
-  autoSleepRef.current = { statuses, agentCounts, sleepKey };
+  const autoSleepRef = useRef({ statuses, agentCounts, sleepKey, resumeBySid });
+  autoSleepRef.current = { statuses, agentCounts, sleepKey, resumeBySid };
   const autoSleep = appSettings.autoSleep;
   useEffect(() => {
     const delayMs = autoSleepMs(autoSleep);
     if (delayMs === null) return;
     const check = () => {
       if (quitting.current || closingRef.current) return;
-      const { statuses: st, agentCounts: ac, sleepKey: sleep } = autoSleepRef.current;
+      const { statuses: st, agentCounts: ac, sleepKey: sleep, resumeBySid: rs } = autoSleepRef.current;
       const now = Date.now();
       for (const t of tilesRef.current) {
         const sid = sidByKey.current.get(t.key);
         if (!sid || isAsleep(t) || dragRef.current === t.key || outRef.current?.key === t.key) continue;
+        if (rs[sid]?.waiting) continue; // waiting out a usage limit to carry on: sleeping it would end the wait
         if (autoSleepDue({ status: st[sid] ?? null, agents: ac[sid] ?? 0, onField: onField(placementRef.current, t.key), now, delayMs,
           offFieldAt: offFieldAt.current.get(t.key) })) sleep(t.key);
       }
@@ -1192,6 +1204,19 @@ export default function App() {
     },
     onWake: wakeKey,
     onCloseTab: closeAsleep,
+    onAutoResume: (key, on) => {
+      const t = tilesRef.current.find((x) => x.key === key);
+      if (t && isAsleep(t)) { // remembered in its record; its next wake starts with it
+        setTiles((ts) => ts.map((x) => {
+          if (x.key !== key || !x.saved) return x;
+          const { autoResume: _a, ...rest } = x.saved;
+          return { ...x, saved: on ? rest : { ...rest, autoResume: false } };
+        }));
+        return;
+      }
+      const sid = sidByKey.current.get(key);
+      if (sid) client?.control(sid, "autoresume", on ? "on" : "off");
+    },
   };
 
   if (!client) return <p style={{ color: "var(--err)", fontFamily: "var(--font-ui)" }}>Missing hub port: start Gyrus with python -m gyrus</p>;
@@ -1309,13 +1334,15 @@ export default function App() {
         <Sideline dock={dock} open={prefs.sidelineOpen} actions={sidelineActions}
           sleepers={sleeperKeys.map((k) => {
             const t = byKey.get(k)!;
-            return { key: k, name: t.name, color: tileColor(t.cwd, projects), sleptAt: t.saved?.sleptAt ?? null };
+            return { key: k, name: t.name, color: tileColor(t.cwd, projects), sleptAt: t.saved?.sleptAt ?? null, autoResume: t.saved?.autoResume !== false };
           })}
           drag={{ enabled: dragEnabled, dragging: dragKey, hot: dropAt === "sideline", onStart: startDrag, onEnd: endDrag, ...sidelineDrop }}
           chips={chipKeys.map((k) => {
             const t = byKey.get(k)!;
             // A closed sideline's chips don't take part in a move: the session just appears on the field.
-            return { key: k, name: t.name, color: tileColor(t.cwd, projects), status: statusOf(k), agents: agentsOf(k), vtn: prefs.sidelineOpen ? vtName(k) : undefined };
+            const sid = sidByKey.current.get(k);
+            return { key: k, name: t.name, color: tileColor(t.cwd, projects), status: statusOf(k), agents: agentsOf(k), vtn: prefs.sidelineOpen ? vtName(k) : undefined,
+              autoResume: (sid && resumeBySid[sid]?.on) ?? true };
           })} />
         <div className="field" data-has-focus={fieldHasFocus ? "" : undefined}
           style={{ gridTemplateColumns: g.cols.map((f) => `minmax(0, ${f}fr)`).join(" "), gridTemplateRows: g.rows.map((f) => `minmax(0, ${f}fr)`).join(" ") }}>
@@ -1331,7 +1358,7 @@ export default function App() {
                 drag={{ enabled: dragEnabled, dragging: dragKey === key && !!zone, onStart: onDragStart, onEnd: endDrag }}
                 {...cbs} view={viewOf(out, key)} waiting={{ count: waiting, color: waitColor }} onJumpWaiting={jumpToWaiting}
                 tileKey={String(key)} restored={t.restored} resume={t.resume} autoFocus={!t.restored || restoredFocus.current === key}
-                woke={t.woke} onWakeFresh={t.woke ? onWakeFresh : undefined} />
+                woke={t.woke} onWakeFresh={t.woke ? onWakeFresh : undefined} autoResume={t.resume?.autoResume ?? t.saved?.autoResume ?? (t.autoOff ? false : undefined)} />
             );
           })}
           {/* A slot too small for a tile (its session is minimized until it fits again) is a quiet outline, not a drop target. */}

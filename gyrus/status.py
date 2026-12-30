@@ -41,7 +41,7 @@ def on_hook(s: Status, event: dict, now: float) -> Status:
         return _to(s, "idle", now) if s.state == "starting" else s  # (compact can run mid-turn: no change)
     if name == "UserPromptSubmit":
         return _to(s, "working", now)
-    if name == "Stop":
+    if name in ("Stop", "StopFailure"):  # StopFailure: the turn ended on an API error (e.g. the usage limit)
         return _to(s, "your_turn", now, _text(event.get("last_assistant_message")))
     if name == "Notification":
         kind = event.get("notification_type")
@@ -49,6 +49,8 @@ def on_hook(s: Status, event: dict, now: float) -> Status:
             return _to(s, "permission", now, _text(event.get("message")))
         if kind in ("idle_prompt", "agent_needs_input"):
             return _to(s, "your_turn", now)
+        if kind == "quota_auto_resume_fired":  # the usage limit reset and Claude Code carries on with the task
+            return _to(s, "working", now)
         return s
     # SessionEnd is not the tile ending: /resume and /clear fire it for the old conversation while the
     # process lives on. Only the pty exiting ends a tile (on_exit).

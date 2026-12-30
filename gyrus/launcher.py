@@ -40,12 +40,14 @@ def console_python(exe: str) -> str:
 
 
 def claude_argv(sid: str, cwd: str, home: Path, cont: bool = False, remote: bool = False, resume: str | None = None,
-                verbose: bool = False, model: str | None = None, effort: str | None = None) -> list[str]:
+                verbose: bool = False, model: str | None = None, effort: str | None = None,
+                auto_resume: bool = True) -> list[str]:
     claude = resolve_claude()
     if claude is None:
         raise ClaudeMissing("claude was not found (is Claude Code installed?)")
     # from source: python.exe -m gyrus.bridge; from the bundle: gyrus-hook.exe (both console programs)
-    settings = write_session_settings(sid, home, hook_command(is_frozen(), app_dir(), console_python(sys.executable)))
+    settings = write_session_settings(sid, home, hook_command(is_frozen(), app_dir(), console_python(sys.executable)),
+                                      auto_resume=auto_resume)
     argv = ["--settings", str(settings)]
     if resume:
         argv += ["--resume", resume]  # this tile's own conversation (--continue could pick another tile's)

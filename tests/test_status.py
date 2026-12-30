@@ -167,3 +167,21 @@ def test_interrupt_otherwise_unchanged():
     assert st.on_interrupt(idle, 2) == idle
     ended = st.on_exit(st.on_hook(idle, {"hook_event_name": "UserPromptSubmit"}, 2), 3)
     assert st.on_interrupt(ended, 4) == ended
+
+
+def test_stop_failure_ends_the_turn():
+    s = on_hook(on_hook(initial(1), hook("UserPromptSubmit"), 2), hook("StopFailure", error="rate_limit",
+                                                                        last_assistant_message="partial"), 3)
+    assert (s.state, s.since, s.message) == ("your_turn", 3, "partial")
+
+
+def test_auto_resume_fired_goes_working():
+    s = on_hook(initial(1), hook("StopFailure", error="rate_limit"), 2)
+    s = on_hook(s, hook("Notification", notification_type="quota_auto_resume_fired"), 3)
+    assert s.state == "working"
+
+
+def test_auto_resume_stale_and_disabled_leave_the_state():
+    s = on_hook(initial(1), hook("StopFailure", error="rate_limit"), 2)
+    for kind in ("quota_auto_resume_stale", "quota_auto_resume_disabled"):
+        assert on_hook(s, hook("Notification", notification_type=kind), 3) == s

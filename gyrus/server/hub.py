@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, urlparse
 from websockets.asyncio.server import ServerConnection, serve
 from websockets.exceptions import ConnectionClosed
 
+from gyrus import autoresume as ar
 from gyrus import status as st
 from gyrus.agents import AgentTracker
 from gyrus.claude_detect import ClaudeMissing
@@ -69,6 +70,12 @@ EMPTY_SUMMARY = {"question": None, "answer": None, "at": None, "count": 0}  # no
 SAVE_DEBOUNCE_SECONDS = 0.3  # changes this close together share one write of the restore file
 # Agents: listed rows refresh this often; a Working session's transcript is scanned every 2nd tick (and once on Stop).
 AGENT_POLL_SECONDS = 1.0
+# Auto-resume (v1.0.43). What Gyrus types at the reset when Claude Code's own continue gave up.
+RESUME_TEXT = "resume"
+# Claude Code's own wait not over this long after the reset (no notice came: its continue is off in the user's own
+# settings, or an older Claude Code): Gyrus resumes it instead.
+BACKSTOP_SECONDS = 300.0
+ESC_WATCH_SECONDS = 20.0  # switch off: how long after a limit stop to look for Claude Code's wait line (at least)
 
 
 def _open_picker(lines: list[str]) -> Picker | None:
@@ -192,6 +199,16 @@ class Hub:
         self._agent_poll = agent_poll
         self._agent_lock = asyncio.Lock()
         self._agent_task: asyncio.Task | None = None
+        # Auto-resume after a usage limit (v1.0.43), per session
+        self._auto: dict[str, bool] = {}  # the Auto-resume switch
+        self._cc_auto: dict[str, bool] = {}  # Claude Code's own automatic continue was on at launch (read only then)
+        self._limited: dict[str, float | None] = {}  # a usage limit ended the last turn: its reset (Unix s) if known
+        self._resume: dict[str, dict] = {}  # the wait the tile shows: {"at": Unix s or None, "by": "claude"|"gyrus"}
+        self._resume_note: dict[str, str] = {}  # why Gyrus didn't resume: "draft", "busy", "again", "unknown"
+        self._resume_timer: dict[str, asyncio.TimerHandle] = {}
+        self._resume_reset: dict[str, float | None] = {}  # the reset a scheduled Gyrus resume is for
+        self._resumed_for: dict[str, float | None] = {}  # the reset Gyrus last typed "resume" for
+        self._esc_until: dict[str, float] = {}  # switch off: Esc cancels Claude Code's wait once drawn (monotonic)
 
     async def serve(self, host: str = "127.0.0.1", port: int = 0) -> int:
         # Loopback only, so no compression (it costs CPU on every terminal frame and saves nothing) and no
@@ -345,8 +362,10 @@ class Hub:
         for d in (self._queues, self._drafts, self._remote, self._verbose, self._cwds, self._ctl_sent,
                   self._last_slash, self._submit_at, self._submitting, self._flows, self._recent, self._recent_end,
                   self._size, self._remote_watch, self._others_worked, self._screens, self._last_key,
-                  self._interrupt_watch, self._waiting, self._held_logged, self._claude_ids, self._switching, self._launch):
+                  self._interrupt_watch, self._waiting, self._held_logged, self._claude_ids, self._switching, self._launch,
+                  self._auto, self._cc_auto, self._limited, self._resumed_for):
             d.pop(sid, None)
+        self._cancel_resume(sid)
         self._agents.forget(sid)
         handle = self._refresh.pop(sid, None)
         if handle is not None:
@@ -374,8 +393,11 @@ class Hub:
         waiting = (self._waiting.get(sid) or "busy") if pending else None
         flow = self._flows.get(sid)
         restarting = flow is not None and flow["kind"] == "verbose"
+        wait = self._resume.get(sid)
         return {"pending": pending, "waiting": waiting, "restarting": restarting, "remote": self._remote[sid],
-                "verbose": self._verbose[sid]}
+                "verbose": self._verbose[sid], "autoResume": self._auto.get(sid, True),
+                "resumeAt": wait["at"] if wait else None, "resumeBy": wait["by"] if wait else None,
+                "resumeNote": self._resume_note.get(sid)}
 
     async def _send_controls(self, sid: str, force: bool = False) -> None:
         ws = self._owners.get(sid)
@@ -408,6 +430,7 @@ class Hub:
             screen.feed(text)
         self._check_remote(sid)
         self._check_interrupt(sid)
+        self._check_esc(sid)
 
     def _recent_since(self, sid: str, pos: int) -> tuple[str, int]:
         """Output after position pos (as much of it as is still kept), and the new end position."""
@@ -489,6 +512,211 @@ class Hub:
         task = asyncio.get_running_loop().create_task(coro)
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
+
+    # ---- auto-resume after a usage limit (v1.0.43) ----
+    # Claude Code waits out the limit and continues by itself (its "automatic continue"); the tile shows that wait.
+    # When it gives up (stale: the PC slept through the reset; disabled: the reset is over 24 h away, or the continued
+    # task hit the limit again) and the switch is on, Gyrus types "resume" at the reset it knows, only into an idle
+    # session with an empty prompt. Off: the settings file turns Claude Code's continue off at launch; a session
+    # switched off while running gets Esc once the wait is drawn (Claude Code reads that setting only at launch).
+
+    def _cancel_resume(self, sid: str, note: str | None = None) -> None:
+        """Drop the wait, Gyrus's timer and the Esc watch; note: why Gyrus didn't resume (else any old note goes)."""
+        handle = self._resume_timer.pop(sid, None)
+        if handle is not None:
+            handle.cancel()
+        self._resume.pop(sid, None)
+        self._resume_reset.pop(sid, None)
+        self._esc_until.pop(sid, None)
+        if note is None:
+            self._resume_note.pop(sid, None)
+        else:
+            self._resume_note[sid] = note
+
+    def _reset_for(self, sid: str) -> float | None:
+        reset = ar.reset_at(self._current_limits(), time.time())
+        return reset if reset is not None else self._limited.get(sid)
+
+    def _schedule_resume(self, sid: str, reset: float | None) -> None:
+        """Gyrus types "resume" at the grace after reset (or after now, when it has passed)."""
+        if reset is not None and sid in self._resumed_for and self._resumed_for[sid] == reset:
+            # Resumed for this reset already and the task hit the limit again: the next reset isn't known yet.
+            self._cancel_resume(sid, note="again")
+            return
+        at = ar.fallback_at(reset, time.time())
+        if at is None:
+            self._cancel_resume(sid, note="unknown")
+            return
+        self._cancel_resume(sid)
+        self._resume[sid] = {"at": at, "by": "gyrus"}
+        self._resume_reset[sid] = reset
+        self._resume_timer[sid] = asyncio.get_running_loop().call_later(max(0.0, at - time.time()), self._resume_due, sid)
+        log.info("session %s: Gyrus resumes it at %s", sid, time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(at)))
+
+    def _resume_due(self, sid: str) -> None:
+        self._resume_timer.pop(sid, None)
+        wait = self._resume.get(sid)
+        if wait is None or wait["by"] != "gyrus":
+            return
+        left = wait["at"] - time.time()
+        if left > 0.5:  # the loop's clock ran ahead of the wall clock (a clock change): wait out the rest
+            self._resume_timer[sid] = asyncio.get_running_loop().call_later(left, self._resume_due, sid)
+            return
+        self._spawn_task(self._type_resume(sid))
+
+    def _prompt_free(self, sid: str, now: float) -> bool:
+        """The prompt box is on screen and empty. With no box drawn (a menu or dialog is open) it is not: typed
+        letters would filter that menu and Enter would pick from it."""
+        screen = self._screens.get(sid)
+        if screen is None or prompt_text(screen.lines(dim=False)) is None:
+            return False
+        return self._draft_empty(sid, now)
+
+    def _claude_overdue(self, sid: str) -> None:
+        self._resume_timer.pop(sid, None)
+        wait = self._resume.get(sid)
+        if wait is None or wait["by"] != "claude" or not self._auto.get(sid, True) or not self._alive(sid):
+            return
+        log.info("session %s: Claude Code didn't continue after the usage limit reset; Gyrus will", sid)
+        self._schedule_resume(sid, wait["at"])
+        self._spawn_task(self._send_controls(sid))
+
+    def _mid_command(self, sid: str, now: float) -> bool:
+        switch_until = self._switching.get(sid)
+        return (sid in self._submitting or sid in self._flows or sid in self._submit_at
+                or (switch_until is not None and now < switch_until))
+
+    async def _type_resume(self, sid: str) -> None:
+        """The reset has come: type "resume" and Enter if the session can take it, else skip and say why."""
+        if sid not in self._resume or not self._alive(sid) or not self._auto.get(sid, True) or sid not in self._drafts:
+            self._cancel_resume(sid)
+            return
+        now = time.monotonic()
+        screen = self._screens.get(sid)
+        if screen is None or prompt_text(screen.lines(dim=False)) is None:
+            why = "busy"  # no prompt box drawn: a menu or dialog is open
+        else:
+            why = ar.blocked(self.statuses[sid].state, self._draft_empty(sid, now), self._mid_command(sid, now))
+        if why is not None:
+            log.info("session %s: auto-resume skipped (%s)", sid, why)
+            self._cancel_resume(sid, note=why)
+            await self._send_controls(sid)
+            return
+        reset = self._resume_reset.get(sid)
+        key_at = self._last_key.get(sid)
+        try:
+            self._drafts[sid].empty = False  # "resume" is in the box now: nothing queued may go in after it
+            self._write(sid, RESUME_TEXT)
+            await asyncio.sleep(SUBMIT_DELAY_SECONDS)  # Enter as its own write: one burst ending in Enter is a paste
+            if self._last_key.get(sid) != key_at or not self._alive(sid) or sid not in self._resume:
+                # The user typed meanwhile (their keys follow "resume" in the box), or the wait was cancelled: no Enter.
+                if sid in self._drafts:
+                    self._drafts[sid].empty = False
+                self._cancel_resume(sid, note="draft" if self._alive(sid) else None)
+                await self._send_controls(sid)
+                return
+            self._write(sid, "\r")
+            self._drafts[sid].empty = True
+        except Exception:  # the pty went away under us; _pump reports the exit
+            self._cancel_resume(sid)
+            return
+        log.info("session %s: auto-resumed after the usage limit", sid)
+        self._submit_at[sid] = time.monotonic()  # held controls wait for the turn, as after any prompt
+        self._resumed_for[sid] = reset
+        self._limited.pop(sid, None)
+        self._cancel_resume(sid)
+        await self._send_controls(sid)
+
+    async def _resume_hook(self, sid: str, data: dict) -> None:
+        """A hook record, after the status has taken it: limit stops, Claude Code's continue reporting, new turns."""
+        if sid not in self._queues:
+            return
+        before = self._controls_state(sid)
+        name = data.get("hook_event_name")
+        kind = ar.notice(data)
+        if ar.is_limit_stop(data):
+            self._limit_stop(sid)
+        elif name == "UserPromptSubmit" or kind == "fired":  # a turn started (the user's, Gyrus's or Claude Code's)
+            self._limited.pop(sid, None)
+            self._cancel_resume(sid)
+        elif kind in ("stale", "disabled"):
+            if self._auto.get(sid, True) and self._alive(sid):
+                self._schedule_resume(sid, self._reset_for(sid))
+            else:
+                self._cancel_resume(sid)  # switched off: Claude Code giving up is what was asked
+        if self._controls_state(sid) != before:
+            await self._send_controls(sid)
+
+    def _limit_stop(self, sid: str) -> None:
+        now = time.time()
+        reset = ar.reset_at(self._current_limits(), now)
+        self._limited[sid] = reset
+        self._cancel_resume(sid)
+        if self._auto.get(sid, True):
+            if self._cc_auto.get(sid, True):
+                self._resume[sid] = {"at": reset, "by": "claude"}  # Claude Code waits and continues by itself
+                if reset is not None:  # ... or should: if nothing has come by well after the reset, Gyrus does it
+                    self._resume_timer[sid] = asyncio.get_running_loop().call_later(
+                        max(0.0, reset + BACKSTOP_SECONDS - now), self._claude_overdue, sid)
+            else:
+                self._schedule_resume(sid, reset)  # launched with Claude Code's continue off: Gyrus does it
+        elif self._cc_auto.get(sid, True):
+            self._watch_for_wait(sid, reset)
+
+    def _watch_for_wait(self, sid: str, reset: float | None) -> None:
+        """Switched off, but Claude Code's continue was on at launch: Esc its wait once drawn (until the reset)."""
+        left = (reset - time.time()) if reset is not None else 0.0
+        self._esc_until[sid] = time.monotonic() + max(ESC_WATCH_SECONDS, left)
+        self._check_esc(sid)
+
+    def _check_esc(self, sid: str) -> None:
+        until = self._esc_until.get(sid)
+        if until is None:
+            return
+        now = time.monotonic()
+        if now > until or self._auto.get(sid, True) or not self._alive(sid):
+            self._esc_until.pop(sid, None)
+            return
+        screen = self._screens.get(sid)
+        if screen is None or not ar.waiting_on_screen(screen.lines()):
+            return
+        if ar.blocked(self.statuses[sid].state, self._prompt_free(sid, now), self._mid_command(sid, now)) is not None:
+            return  # Esc with text in the box wouldn't cancel; looked at again on the next output (e.g. the box cleared)
+        self._esc_until.pop(sid, None)
+        try:
+            self._write(sid, ESC)
+        except Exception:  # the pty went away under us; _pump reports the exit
+            return
+        log.info("session %s: auto-resume is off, so Claude Code's wait for the usage limit was cancelled", sid)
+
+    def _set_auto(self, sid: str, on: bool) -> None:
+        self._auto[sid] = on
+        self._persist_soon()
+        wait = self._resume.get(sid)
+        if on:
+            self._esc_until.pop(sid, None)
+            self._resume_note.pop(sid, None)
+            if sid in self._limited and wait is None and self._alive(sid):
+                # A limit already stopped it and nobody waits on it (launched off, or its wait was cancelled): Gyrus does.
+                self._schedule_resume(sid, self._reset_for(sid))
+            return
+        self._cancel_resume(sid)
+        if wait is not None and wait["by"] == "claude":
+            self._watch_for_wait(sid, wait["at"])
+
+    def _resume_input(self, sid: str, data: str) -> None:
+        """A key from the user: Gyrus's resume is off (they're here). Esc or Ctrl+C at an empty prompt also cancels
+        Claude Code's own wait."""
+        if data.startswith(ESC) and data != ESC:
+            return  # escape sequences: arrows, and replies the terminal sends by itself (cursor reports, mouse)
+        wait = self._resume.get(sid)
+        self._resume_note.pop(sid, None)
+        if wait is None:
+            return
+        if wait["by"] == "gyrus":
+            self._cancel_resume(sid)
+        elif data in (ESC, "\x03") and self._drafts[sid].empty:
+            self._cancel_resume(sid)
 
     # ---- driving Claude's menus ----
 
@@ -808,6 +1036,8 @@ class Hub:
             if self._remote.get(sid):
                 extra["remote"] = True
             extra["verbose"] = verbose
+            if not self._auto.get(sid, True):
+                extra["auto_resume"] = False
             stats = self.stats.get(sid)
             if stats is not None and stats.model_id:
                 extra["model"] = stats.model_id
@@ -835,6 +1065,10 @@ class Hub:
         self.statuses[sid] = st.initial(time.time())
         self._drafts[sid] = Draft()
         self._screens[sid] = LazyScreen(cols, rows)
+        # A relaunch ends any wait of Claude Code's ("relaunched during the wait"); the new one reads the switch.
+        self._cancel_resume(sid)
+        self._limited.pop(sid, None)
+        self._cc_auto[sid] = self._auto.get(sid, True)
         for d in (self._submit_at, self._last_slash, self._interrupt_watch, self._remote_watch):
             d.pop(sid, None)
         self._verbose[sid] = verbose
@@ -857,10 +1091,16 @@ class Hub:
 
     async def _control(self, sid: str, msg: dict) -> None:
         kind, value = msg.get("kind"), msg.get("value")
-        if isinstance(value, bool) and kind in ("remote", "verbose"):
+        if isinstance(value, bool) and kind in ("remote", "verbose", "autoresume"):
             value = "on" if value else "off"
         if not isinstance(kind, str) or not (value is None or isinstance(value, str)):
             raise ValueError("control needs a string kind and value")
+        if kind == "autoresume":  # not a keystroke: the hub's own switch
+            if value not in ("on", "off"):
+                raise ValueError(f"bad control: {kind!r} {value!r}")
+            self._set_auto(sid, value == "on")
+            await self._send_controls(sid, force=True)
+            return
         if kind == "cancel":
             self._arm_interrupt(sid)
         self._queues[sid].request(kind, value)  # raises ValueError on an unknown kind or value
@@ -999,9 +1239,12 @@ class Hub:
             if not isinstance(sid, str) or sid not in self._cwds:
                 continue
             r = self._resume_record(sid)
-            out.append({"cwd": r["cwd"], "name": x.get("name"), "claudeId": r["claudeId"], "model": r["model"],
-                        "effort": r["effort"], "verbose": r["verbose"], "slot": x.get("slot"),
-                        "minimized": x.get("minimized", False), "pinned": x.get("pinned", False)})
+            rec = {"cwd": r["cwd"], "name": x.get("name"), "claudeId": r["claudeId"], "model": r["model"],
+                   "effort": r["effort"], "verbose": r["verbose"], "slot": x.get("slot"),
+                   "minimized": x.get("minimized", False), "pinned": x.get("pinned", False)}
+            if not r["autoResume"]:
+                rec["autoResume"] = False  # on is the default, left out
+            out.append(rec)
         return out
 
     def _resume_record(self, sid: str) -> dict:
@@ -1010,7 +1253,7 @@ class Hub:
         return {"cwd": self._cwds[sid], "claudeId": self._claude_ids.get(sid),
                 "model": (stats.model_id if stats is not None else None) or launch.get("model"),
                 "effort": (stats.effort if stats is not None else None) or launch.get("effort"),
-                "verbose": self._verbose.get(sid, False)}
+                "verbose": self._verbose.get(sid, False), "autoResume": self._auto.get(sid, True)}
 
     async def _sleep(self, ws: ServerConnection, sid, req) -> None:
         """Sleep a tab: answer what resuming it needs, then end the session like forget (its job object takes the
@@ -1204,6 +1447,7 @@ class Hub:
                 await self._send(sid, "conversation_changed")
             if name == "SessionStart":
                 await self._flush(sid)  # anything held over the switch can go now
+            await self._resume_hook(sid, data)
 
     # ---- agents ----
     # Tracker work (which reads files) runs on a thread holding _agent_lock; the loop reads the tracker only while
@@ -1344,6 +1588,9 @@ class Hub:
             verbose = msg["verbose"] if isinstance(msg.get("verbose"), bool) else self._remote_default(cwd, "verbose")
             if verbose:
                 extra["verbose"] = True
+            auto = msg.get("autoResume") is not False  # v1.0.43: on unless the tile says off
+            if not auto:
+                extra["auto_resume"] = False
             s = await self._start_session(sid, cwd, extra, msg.get("cols", 120), msg.get("rows", 32))
         except ClaudeMissing:
             await ws.send(encode("spawn_failed", req=req, reason="claude", message="Claude Code isn't installed."))
@@ -1363,6 +1610,7 @@ class Hub:
         self._drafts[sid] = Draft()
         self._remote[sid] = remote
         self._verbose[sid] = verbose
+        self._auto[sid] = self._cc_auto[sid] = auto
         self._cwds[sid] = msg["cwd"]
         self._recent[sid], self._recent_end[sid] = "", 0
         self._size[sid] = (s.cols, s.rows)
@@ -1458,6 +1706,7 @@ class Hub:
                 sub["typed"] = True  # the user typed after a slash command's body: don't submit it
             if msg["data"] not in FOCUS_REPORTS:
                 self._last_key[sid] = time.monotonic()
+                self._resume_input(sid, msg["data"])
             if msg["data"] in (ESC, "\x03"):
                 self._arm_interrupt(sid)
             draft = self._drafts[sid]
@@ -1557,6 +1806,8 @@ class Hub:
         try:
             if sid in self.statuses:
                 await self._apply(sid, st.on_exit)
+            self._cancel_resume(sid)  # nothing to resume in a session whose Claude has exited
+            self._limited.pop(sid, None)
             await self._clear_agents(sid)
         except Exception:  # noqa: BLE001 - the exit is still reported
             log.exception("could not finish session %s's status", sid)

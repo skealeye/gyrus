@@ -452,7 +452,8 @@ async def test_sleep_answers_the_record_and_ends_the_session(tmp_path):
             other = (await spawn_msg(ws, env.cwd, "o"))["sid"]
             await ws.send(json.dumps({"t": "sleep", "sid": sid, "req": "z1"}))
             msg = await wait_req(ws, "slept", "z1")
-            assert msg["record"] == {"cwd": env.cwd, "claudeId": "id-a", "model": "claude-haiku-5-5", "effort": "low", "verbose": True}
+            assert msg["record"] == {"cwd": env.cwd, "claudeId": "id-a", "model": "claude-haiku-5-5", "effort": "low", "verbose": True,
+                                     "autoResume": True}
             for _ in range(50):
                 if sid not in env.hub.sessions:
                     break

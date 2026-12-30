@@ -12,8 +12,9 @@ import io
 def test_settings_contains_all_hooks_and_statusline(tmp_path):
     path = write_session_settings("s42", tmp_path, frozen.hook_command(False, frozen.app_dir(), sys.executable))
     data = json.loads(path.read_text())
-    assert set(data["hooks"]) == {"SessionStart", "UserPromptSubmit", "Stop", "Notification",
+    assert set(data["hooks"]) == {"SessionStart", "UserPromptSubmit", "Stop", "StopFailure", "Notification",
                                   "SubagentStart", "SubagentStop", "SessionEnd"}
+    assert "autoContinueAtUsageLimit" not in data  # auto-resume on: Claude Code's own setting applies
     assert set(HOOK_EVENTS) == set(data["hooks"])
     stop_cmd = data["hooks"]["Stop"][0]["hooks"][0]["command"]
     assert stop_cmd.endswith('__main__.py" hook s42')
@@ -72,3 +73,8 @@ def test_prune_removes_only_old_folders(tmp_path):
     assert prune_session_settings(tmp_path, max_age_days=7) == 1
     assert not old.parent.exists() and new.is_file()
     assert prune_session_settings(tmp_path / "nowhere", max_age_days=7) == 0
+
+
+def test_settings_auto_resume_off_turns_claudes_continue_off(tmp_path):
+    path = write_session_settings("s7", tmp_path, [sys.executable, "-m", "gyrus.bridge"], auto_resume=False)
+    assert json.loads(path.read_text())["autoContinueAtUsageLimit"] is False

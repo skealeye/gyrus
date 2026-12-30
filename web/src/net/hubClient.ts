@@ -18,13 +18,18 @@ export type SessionStats = {
   model_id: string | null; model_name: string | null; effort: string | null; tokens_in: number | null; tokens_out: number | null;
   context_pct: number | null; cost_usd: number | null; share_5h: number | null;
 };
-export type ControlKind = "model" | "effort" | "remote" | "verbose" | "cancel";
+export type ControlKind = "model" | "effort" | "remote" | "verbose" | "cancel" | "autoresume";
 /** Why a change is pending: Claude is busy, or the user has unsent text in the prompt. */
 export type Waiting = "busy" | "draft" | null;
 /** restarting: the hub is relaunching the session for a Verbose change (--verbose is a launch flag). */
 export type SessionControls = {
   pending: Partial<Record<ControlKind, string>>; waiting: Waiting; restarting: boolean; remote: boolean; verbose: boolean;
-};
+} & Partial<ResumeState>;
+/** Why Gyrus didn't resume a session after a usage limit: text in the prompt, Claude busy, the limit hit again for a
+ * reset already used, or no reset time known. */
+export type ResumeNote = "draft" | "busy" | "again" | "unknown";
+/** Auto-resume (v1.0.43): the switch, and the wait for the usage limit to reset (Unix s; by Claude Code or Gyrus). */
+export type ResumeState = { autoResume: boolean; resumeAt: number | null; resumeBy: "claude" | "gyrus" | null; resumeNote: ResumeNote | null };
 
 /** Something a tile should tell the user: a control that failed, or Claude waiting on them in the terminal. */
 export type Notice = { kind: "error" | "attention"; message: string };
@@ -48,13 +53,14 @@ export type SavedRecord = {
   cwd: string; name: string; claudeId: string | null; model: string | null; effort: string | null; verbose: boolean;
   slot: number | null; minimized: boolean; pinned: boolean;
   asleep?: boolean; sleptAt?: number | null; // a sleeping tab (v1.0.37): kept asleep, never spawned by the restore; Unix ms
+  autoResume?: boolean; // v1.0.43: false = Auto-resume off (on is the default, left out)
 };
 /** What the hub hands back when a tab sleeps: enough to resume it. */
-export type SleepRecord = { cwd: string; claudeId: string | null; model: string | null; effort: string | null; verbose: boolean };
+export type SleepRecord = { cwd: string; claudeId: string | null; model: string | null; effort: string | null; verbose: boolean; autoResume?: boolean };
 /** A tile with a live session, or one that couldn't reopen (kept in the file as its record). */
 export type SnapshotItem = SnapshotSession | { saved: SavedRecord };
 /** Resume a Claude conversation by id, with the settings the session had. */
-export type ResumeSpec = { id: string; model?: string; effort?: string; verbose?: boolean };
+export type ResumeSpec = { id: string; model?: string; effort?: string; verbose?: boolean; autoResume?: boolean };
 /** A running agent, background command or workflow in a session (gyrus/agents.py). started is Unix seconds;
  * now is what it's doing ("Reading x.py", or the command's last output line). */
 export type AgentRow = { id: string; kind: "agent" | "command" | "workflow"; task: string; type: string; started: number; now: string };
@@ -87,7 +93,8 @@ type ServerMsg =
   | { t: "status"; sid: string; state: SessionState; since: number; message: string; ended: boolean }
   | { t: "limits"; five_hour: LimitWindow; seven_day: LimitWindow; at: number | null }
   | ({ t: "stats"; sid: string } & SessionStats)
-  | { t: "controls"; sid: string; pending: SessionControls["pending"]; waiting?: string | null; restarting?: boolean; remote: boolean; verbose: boolean }
+  | { t: "controls"; sid: string; pending: SessionControls["pending"]; waiting?: string | null; restarting?: boolean; remote: boolean; verbose: boolean;
+      autoResume?: boolean; resumeAt?: unknown; resumeBy?: unknown; resumeNote?: unknown }
   | { t: "restarted"; sid: string }
   | { t: "output"; sid: string; data: string }
   | { t: "exit"; sid: string; code: number | null }
@@ -207,8 +214,8 @@ export class HubClient {
   }
 
   // resume "continue" starts Claude with --continue (most recent conversation in cwd); a ResumeSpec resumes that
-  // conversation by id. Rejects with a SpawnError ({reason, message}).
-  spawn(cwd: string, cols: number, rows: number, resume?: "continue" | ResumeSpec): Promise<string> {
+  // conversation by id. autoResume (else the spec's): false turns Auto-resume off. Rejects with a SpawnError ({reason, message}).
+  spawn(cwd: string, cols: number, rows: number, resume?: "continue" | ResumeSpec, autoResume?: boolean): Promise<string> {
     return new Promise((resolve, reject) => {
       if (this.closed) return reject(new SpawnError("start", DISCONNECTED));
       const req = `r${++this.nextReq}`;
@@ -219,6 +226,8 @@ export class HubClient {
         const { id, model, effort, verbose } = resume;
         extra = { resume: id, ...(model ? { model } : {}), ...(effort ? { effort } : {}), ...(verbose !== undefined ? { verbose } : {}) };
       }
+      const auto = autoResume ?? (typeof resume === "object" ? resume.autoResume : undefined);
+      if (auto === false) extra = { ...extra, autoResume: false };
       this.post({ t: "spawn", cwd, cols, rows, req, ...extra });
     });
   }
@@ -582,7 +591,11 @@ export class HubClient {
       }
       case "controls": {
         const waiting: Waiting = msg.waiting === "busy" || msg.waiting === "draft" ? msg.waiting : null;
-        const c: SessionControls = { pending: msg.pending ?? {}, waiting, restarting: !!msg.restarting, remote: !!msg.remote, verbose: !!msg.verbose };
+        const c: SessionControls = { pending: msg.pending ?? {}, waiting, restarting: !!msg.restarting, remote: !!msg.remote, verbose: !!msg.verbose,
+          autoResume: msg.autoResume !== false,
+          resumeAt: typeof msg.resumeAt === "number" && Number.isFinite(msg.resumeAt) ? msg.resumeAt : null,
+          resumeBy: msg.resumeBy === "claude" || msg.resumeBy === "gyrus" ? msg.resumeBy : null,
+          resumeNote: msg.resumeNote === "draft" || msg.resumeNote === "busy" || msg.resumeNote === "again" || msg.resumeNote === "unknown" ? msg.resumeNote : null };
         this.lastControls.set(msg.sid, c);
         this.controlsListeners.get(msg.sid)?.(c);
         for (const cb of [...this.anyControlsListeners]) cb(msg.sid, c);

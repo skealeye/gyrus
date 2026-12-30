@@ -202,6 +202,18 @@ describe("cleared and pinRestored", () => {
   });
 });
 
+describe("auto-resume in records", () => {
+  it("readRestore and resumeOf keep the switch only when off", () => {
+    const got = readRestore({ sessions: [{ cwd: "D:\\a", name: "a", claudeId: "c1", autoResume: false }, { cwd: "D:\\b", name: "b", autoResume: true }] });
+    expect(got).not.toBe("unreadable");
+    const [a, b] = got as ReturnType<typeof rec>[];
+    expect(a.autoResume).toBe(false);
+    expect(b).not.toHaveProperty("autoResume");
+    expect(resumeOf(a)).toEqual({ id: "c1", verbose: false, autoResume: false });
+    expect(resumeOf(rec("D:\\c", { claudeId: "c2" }))).not.toHaveProperty("autoResume");
+  });
+});
+
 describe("readRestore", () => {
   it("keeps good records, drops bad ones, and reports an unreadable file", () => {
     expect(readRestore({ unreadable: true })).toBe("unreadable");
