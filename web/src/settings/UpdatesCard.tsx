@@ -1,32 +1,38 @@
 import { useEffect, useState } from "react";
 import { useSettings } from "../theme/SettingsContext";
-import { checkLine, updateApi } from "../updates/updateModel";
+import { announceUpdate, installUpdate, updateApi, updatesView, type UpdatesCardState } from "../updates/updateModel";
 import { Switch } from "./AlertsCard";
 import type { SettingEntry } from "./search";
 import type { CardProps } from "./sections";
 
 export const UPDATES_ENTRIES: SettingEntry[] = [
   { id: "updates-check", section: "updates", label: "Check for updates", help: "Look for a newer Gyrus once a day. Nothing but the request itself is sent." },
-  { id: "updates-now", section: "updates", label: "Check now", help: "Look for a newer Gyrus right away." },
+  { id: "updates-now", section: "updates", label: "Check now", help: "Look for a newer Gyrus right away. When there is one, Update to installs it and reopens Gyrus." },
 ];
 
-const FAILED = "Couldn't check for updates";
-
-/** Settings › Updates: the daily-check switch and Check now. From source there is no check, so the switch is disabled. */
+/** Settings › Updates: the daily-check switch, Check now and, when a check finds one, Update to X. From source there is
+ *  no check, so the switch is disabled. */
 export function UpdatesCard({ visible }: CardProps) {
   const { settings, update } = useSettings();
   const [supported, setSupported] = useState(false);
-  const [line, setLine] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [state, setState] = useState<UpdatesCardState>({ phase: "idle", info: null });
   useEffect(() => { updateApi()?.update_supported?.().then(setSupported, () => {}); }, []);
+  const view = updatesView(state);
 
   const checkNow = () => {
-    setBusy(true);
-    setLine("");
+    setState({ phase: "checking", info: null });
     const p = updateApi()?.check_update?.(true);
-    const done = (text: string) => { setBusy(false); setLine(text); };
-    if (!p) return done(FAILED);
-    p.then((r) => done(checkLine(r) || FAILED), () => done(FAILED));
+    const done = (info: UpdatesCardState["info"]) => {
+      setState({ phase: "idle", info: info ?? { status: "error" } });
+      announceUpdate(info ?? null); // the title-bar note shows it too
+    };
+    if (!p) return done(null);
+    p.then(done, () => done(null));
+  };
+
+  const install = () => {
+    setState((s) => ({ ...s, phase: "installing", result: undefined }));
+    void installUpdate(updateApi).then((result) => setState((s) => ({ ...s, phase: "idle", result })));
   };
 
   return (
@@ -44,8 +50,11 @@ export function UpdatesCard({ visible }: CardProps) {
       )}
       {visible.has("updates-now") && (
         <div className="set-row">
-          <button type="button" className="set-btn" disabled={!supported || busy} onClick={checkNow}>Check now</button>
-          <span className="set-help" role="status" aria-live="polite">{line}</span>
+          <button type="button" className="set-btn" disabled={!supported || view.checkDisabled} onClick={checkNow}>Check now</button>
+          <span className="set-help" role="status" aria-live="polite">{view.line}</span>
+          {view.button && (
+            <button type="button" className="set-btn" disabled={view.installDisabled} onClick={install}>{view.button}</button>
+          )}
         </div>
       )}
     </section>

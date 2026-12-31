@@ -114,7 +114,7 @@ def _main() -> int:
     background = startup_window_background(settings, AppPrefs(data_dir() / "app.json"))
     api = DesktopApi(recent=recent, projects=projects, layouts=LayoutStore(data_dir() / "layouts.json"),
                      sessions=sessions, settings=settings,
-                     updater=Updater(settings, __version__, is_frozen(), make_http_get(__version__)),
+                     updater=Updater(settings, __version__, is_frozen(), make_http_get(__version__), log_dir=data_dir()),
                      recorder=Recorder(ffmpeg))
     set_taskbar_identity()  # before the window: the taskbar then shows Gyrus's icon, not python.exe's
     webview.settings["ALLOW_DOWNLOADS"] = True  # Settings > Theme > Export saves a theme file as a download

@@ -554,14 +554,23 @@ class DesktopApi:
             self._updater.dismiss(version)
 
     def install_update(self) -> dict:
-        """Update: download, verify, start the installer, then quit through the normal close flow (the close dialog's
-        keep/close-all choice applies). {ok: False, message} when the download didn't check out."""
+        """Update: download and verify, then quit through the normal close flow (the close dialog's keep/close-all
+        choice applies). quit() starts the helper that installs silently once Gyrus has exited and then reopens it.
+        {ok: False, message} when the download didn't check out."""
         if self._updater is None:
             return {"ok": False, "message": "Updates come from git when running from source"}
         result = self._updater.install()
         if result.get("ok"):
             self.on_closing()
         return result
+
+    def close_cancelled(self) -> None:
+        """The page's close dialog was cancelled: Gyrus stays open, so the pending update is dropped."""
+        if self._updater is not None:
+            try:
+                self._updater.cancel()
+            except Exception:
+                pass
 
     def close_prefs(self) -> str:
         v = self.settings().get("onClose")
@@ -606,6 +615,11 @@ class DesktopApi:
     def quit(self) -> None:
         self._quitting = True
         self._cancel_timer()
+        if self._updater is not None:  # the close is confirmed: a pending update's helper starts now
+            try:
+                self._updater.start_pending()
+            except Exception:
+                pass
         self._window.destroy()
 
     def _cancel_timer(self) -> None:

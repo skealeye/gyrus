@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { createNote, updateApi, whenApiReady } from "./updateModel";
+import { createNote, INSTALLING, installUpdate, onUpdateFound, updateApi, whenApiReady } from "./updateModel";
 import "./updates.css";
 
-/** The top bar's update note: "Gyrus X.Y is available" with Update and Later. The page asks once the desktop api is there. */
+/** The top bar's update note: "Gyrus X.Y is available" with Update and Later. The page asks once the desktop api is there;
+ *  a Check now in Settings that finds one brings it up too. */
 export function UpdateNote() {
   const note = useMemo(() => createNote(updateApi), []);
   const [version, setVersion] = useState<string | null>(null);
@@ -12,21 +13,19 @@ export function UpdateNote() {
   useEffect(() => {
     let live = true;
     const drop = whenApiReady(updateApi, () => { void note.check(false).then(() => { if (live) setVersion(note.version()); }); });
-    return () => { live = false; drop(); };
+    const stop = onUpdateFound((info) => { note.offer(info); if (live) setVersion(note.version()); });
+    return () => { live = false; drop(); stop(); };
   }, [note]);
 
   if (!version) return null;
   const later = () => { note.later(); setVersion(note.version()); };
   const update = () => {
     setBusy(true);
-    setMessage("");
-    const done = (r?: { ok: boolean; message?: string }) => {
+    setMessage(INSTALLING);
+    void installUpdate(updateApi).then((r) => {
       setBusy(false);
-      if (r && !r.ok) setMessage(r.message ?? "The download didn't check out");
-    };
-    const p = updateApi()?.install_update?.();
-    if (!p) return done();
-    p.then(done, () => done({ ok: false }));
+      setMessage(r.ok ? "" : r.message ?? "The update didn't start");
+    });
   };
   return (
     <div className="update-note" role="status">

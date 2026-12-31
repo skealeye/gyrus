@@ -534,6 +534,14 @@ class FakeUpdater:
     def install(self):
         return self.install_result
 
+    def cancel(self):
+        self.cancelled = getattr(self, "cancelled", 0) + 1
+        return True
+
+    def start_pending(self):
+        self.started = getattr(self, "started", 0) + 1
+        return True
+
 
 def test_update_api_without_updater_is_off():
     api = DesktopApi()
@@ -553,6 +561,22 @@ def test_install_update_quits_through_the_close_flow_only_when_it_ran():
     assert api.check_update(True)["force"] is True
     api.dismiss_update("1.2.0")
     assert api._updater.dismissed == ["1.2.0"]
+
+
+def test_cancelling_the_close_cancels_a_pending_update():
+    api = DesktopApi(updater=FakeUpdater({"ok": True}))
+    api.close_cancelled()
+    assert api._updater.cancelled == 1
+    DesktopApi().close_cancelled()  # no updater: nothing to do
+
+
+def test_quit_starts_a_pending_update_before_the_window_goes():
+    order = []
+    up = FakeUpdater({"ok": True})
+    up.start_pending = lambda: order.append("helper")
+    api = DesktopApi(updater=up, window=type("W", (), {"destroy": lambda self: order.append("destroy")})())
+    api.quit()
+    assert order == ["helper", "destroy"]
 
 
 def test_on_drop_sends_the_real_paths_to_the_page():

@@ -41,6 +41,45 @@ export function checkLine(info: UpdateInfo | null): string {
   return "";
 }
 
+export const INSTALLING = "Downloading and checking…";
+const NOT_STARTED = "The update didn't start";
+
+/** Update (the note's and Settings' button): download, verify and hand over to the silent installer. Always settles. */
+export async function installUpdate(get: () => UpdateApi | undefined): Promise<InstallResult> {
+  try {
+    const r = await get()?.install_update?.();
+    return r ?? { ok: false, message: NOT_STARTED };
+  } catch {
+    return { ok: false, message: NOT_STARTED };
+  }
+}
+
+export type UpdatesCardState = { phase: "idle" | "checking" | "installing"; info: UpdateInfo | null; result?: InstallResult };
+export type UpdatesView = { line: string; button: string | null; checkDisabled: boolean; installDisabled: boolean };
+
+/** Settings › Updates: the line under Check now and the Update to X button. A manual check offers the update even if
+ *  the note was told Later. */
+export function updatesView(s: UpdatesCardState): UpdatesView {
+  const version = s.info?.status === "available" ? s.info.version : null;
+  const button = s.phase === "checking" || !version ? null : `Update to ${version}`;
+  const busy = s.phase !== "idle";
+  let line = s.phase === "checking" ? "" : checkLine(s.info);
+  if (s.phase === "installing") line = INSTALLING;
+  else if (s.result?.ok && version) line = `Gyrus closes, installs ${version} and opens again`;
+  else if (s.result && !s.result.ok) line = s.result.message || NOT_STARTED;
+  return { line, button, checkDisabled: busy, installDisabled: busy };
+}
+
+// A manual check that finds an update tells the title-bar note, which otherwise checks only at startup.
+const found = new Set<(info: UpdateInfo) => void>();
+export function onUpdateFound(fn: (info: UpdateInfo) => void): () => void {
+  found.add(fn);
+  return () => { found.delete(fn); };
+}
+export function announceUpdate(info: UpdateInfo | null): void {
+  if (info?.status === "available") for (const fn of [...found]) fn(info);
+}
+
 /** Holds what the note shows. check() asks Python (it applies the once-a-day rule); later() hides until a newer version. */
 export function createNote(source: UpdateApi | undefined | (() => UpdateApi | undefined)) {
   const current = typeof source === "function" ? source : () => source; // a getter: the api can arrive after the note is made
@@ -52,6 +91,12 @@ export function createNote(source: UpdateApi | undefined | (() => UpdateApi | un
       return info;
     },
     version: () => noteVersion(info, hiddenFor),
+    /** A manual check found this: show it, even a version the user said Later to. */
+    offer(next: UpdateInfo) {
+      if (next.status !== "available") return;
+      info = { ...next, dismissed: false };
+      hiddenFor = null;
+    },
     later() {
       const v = noteVersion(info, hiddenFor);
       if (v === null) return;

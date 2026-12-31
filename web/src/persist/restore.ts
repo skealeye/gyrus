@@ -177,6 +177,7 @@ export interface RestoreApi {
   close_prefs?: () => Promise<string>;
   set_close_prefs?: (v: string) => Promise<string>;
   close_ack?: () => Promise<void>;
+  close_cancelled?: () => Promise<void>;
   quit?: () => Promise<void>;
 }
 

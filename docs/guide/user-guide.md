@@ -405,7 +405,7 @@ Open Settings with the gear in the title bar or `Ctrl+,`. Use the search box to 
 - **Keyboard shortcuts**: the list of Gyrus's shortcuts (see the table later in this guide).
 - **Prompt snippets**: create, edit, reorder and delete snippets.
 - **Windows integration**: **Add "Open in Gyrus" to the folder right-click menu** (installed app only).
-- **Updates**: **Check for updates** once a day (on by default; nothing but the request itself is sent) and **Check now**.
+- **Updates**: **Check for updates** once a day (on by default; nothing but the request itself is sent) and **Check now**. When a check finds a newer version, **Update to X.Y.Z** appears next to it and installs it (see Updating).
 
 If Gyrus can't read its settings file, Settings says **Changes last until Gyrus closes**, and the file is left untouched.
 
@@ -432,9 +432,13 @@ Gyrus also keeps sessions running through a short network drop or a PC sleep, an
 ## Updating
 
 - Gyrus checks for a new version once a day. When one is ready, the title bar shows **Gyrus X.Y.Z is available** with **Update** and **Later**.
-- **Update** downloads the installer, checks it, starts it, and closes Gyrus the normal way (your keep or close choice applies). If the download doesn't match, Gyrus says "The download didn't check out" and runs nothing.
+- **Update** is all you click. Gyrus downloads the installer and checks its size and checksum ("Downloading and checking…"), then closes the normal way (your keep or close choice applies, so kept sessions are picked up afterwards). Once Gyrus has closed, the new version installs silently, with no setup wizard, and Gyrus opens again by itself.
+- The install keeps your choices: the desktop icon and the right-click "Open in Gyrus" stay as they are, and Gyrus stays in the same folder.
+- If the download doesn't match, Gyrus says "The download didn't check out" and runs nothing.
+- If you click **Cancel** in the close dialog, Gyrus stays open and nothing is installed. Click **Update** again whenever you're ready. (If Gyrus takes more than 10 minutes to finish closing, the update gives up and installs nothing.)
 - **Later** hides the note until a newer version comes out.
-- **Settings › Updates › Check now** checks right away: "You're up to date", "Gyrus X.Y.Z is available", or "Couldn't check for updates".
+- **Settings › Updates › Check now** checks right away: "You're up to date", "Gyrus X.Y.Z is available", or "Couldn't check for updates". When there is an update, **Update to X.Y.Z** next to it does the same as the title bar's **Update**, and the title-bar note shows up too.
+- Each step of an update is written to `%APPDATA%\Gyrus\update.log` (and Setup's own log to `update-setup.log`), in case something goes wrong.
 
 Your sessions, layouts and settings are kept in `%APPDATA%\Gyrus` and survive updates.
 
@@ -489,7 +493,7 @@ Gyrus changes the model and thinking level by working Claude Code's own `/model`
 
 ## "Couldn't check for updates"
 
-Gyrus couldn't reach the release server. Check your internet connection and try **Check now** again later. The daily background check fails silently and tries again the next day. If the release page isn't public, every check fails this way.
+Gyrus couldn't reach GitHub, where new versions are published. Check your internet connection (and any firewall or proxy) and try **Check now** again later. The daily background check fails silently and tries again the next day.
 
 ## A tile says "Can't reopen this session"
 

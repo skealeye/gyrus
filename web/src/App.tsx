@@ -1029,6 +1029,7 @@ export default function App() {
   const cancelClose = useCallback(() => {
     closingRef.current = null;
     setClosing(null);
+    window.pywebview?.api?.close_cancelled?.()?.catch(() => {}); // Gyrus stays open: a pending update doesn't install
     focusField();
   }, [focusField]);
 
