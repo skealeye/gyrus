@@ -1,6 +1,6 @@
 [project]
 name = "gyrus"
-version = "1.0.44"
+version = "1.0.45"
 description = "Hub for running several Claude Code sessions in one window"
 requires-python = ">=3.14"
 dependencies = ["pywinpty", "websockets>=13", "pywebview>=5"]

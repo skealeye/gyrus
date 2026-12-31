@@ -1342,7 +1342,7 @@ export default function App() {
             // A closed sideline's chips don't take part in a move: the session just appears on the field.
             const sid = sidByKey.current.get(k);
             return { key: k, name: t.name, color: tileColor(t.cwd, projects), status: statusOf(k), agents: agentsOf(k), vtn: prefs.sidelineOpen ? vtName(k) : undefined,
-              autoResume: (sid && resumeBySid[sid]?.on) ?? true };
+              autoResume: (sid ? resumeBySid[sid]?.on : undefined) ?? true };
           })} />
         <div className="field" data-has-focus={fieldHasFocus ? "" : undefined}
           style={{ gridTemplateColumns: g.cols.map((f) => `minmax(0, ${f}fr)`).join(" "), gridTemplateRows: g.rows.map((f) => `minmax(0, ${f}fr)`).join(" ") }}>
