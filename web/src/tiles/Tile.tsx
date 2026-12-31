@@ -259,7 +259,7 @@ function TileView({ client, cwd, name, color, focused, view = "grid", area, pinn
   // Header order, which is also the ⋯ menu's order: the agents chip sits by the status pill, before the rest.
   const agentsId: HeadButtonId[] = agentsShown ? ["agents"] : [];
   const candidates: HeadButtonId[] = view === "grid"
-    ? [...agentsId, "shot", "rec", "satellite", "mode", "pin", "minimize", "popout", "fullscreen", ...(canDismiss ? ["dismiss" as const] : [])]
+    ? [...agentsId, "shot", "rec", "satellite", "mode", "pin", "minimize", ...(onSleep ? ["sleep" as const] : []), "popout", "fullscreen", ...(canDismiss ? ["dismiss" as const] : [])]
     : view === "popout" ? [...agentsId, "shot", "rec", "satellite", "fullscreen", ...(canDismiss ? ["dismiss" as const] : [])] : [];
   const candidatesKey = candidates.join(" ");
   const refit = useCallback(() => {
@@ -324,6 +324,8 @@ function TileView({ client, cwd, name, color, focused, view = "grid", area, pinn
           onSelect: pick(() => { onPin?.(); restoreTerminal("action"); }) }];
       case "minimize":
         return [{ id, icon: "▾", label: "Minimize", onSelect: pick(() => onBench?.()) }];
+      case "sleep":
+        return []; // the Sleep item below stands in for it
       case "popout":
         return [{ id, icon: "⧉", label: "Pop out", onSelect: pick(() => onView?.("popout")) }];
       case "fullscreen":
@@ -337,7 +339,7 @@ function TileView({ client, cwd, name, color, focused, view = "grid", area, pinn
   const autoOn = controls ? controls.autoResume !== false : autoResume !== false;
   if (alwaysMore) menuItems.push({ id: "autoresume", icon: "↻", label: "Auto-resume", role: "menuitemcheckbox", checked: autoOn, divider: menuItems.length > 0,
     disabled: !live, onSelect: pick(() => { control("autoresume", autoOn ? "off" : "on"); restoreTerminal("action"); }) });
-  if (alwaysMore) menuItems.push({ id: "sleep", icon: "☾", label: "Sleep", disabled: !sid, onSelect: pick(sleepSession) });
+  if (alwaysMore && !shows("sleep")) menuItems.push({ id: "sleep", icon: "☾", label: "Sleep", disabled: !sid, onSelect: pick(sleepSession) });
   const toggleAgents = (el: HTMLElement) => setAgentsAt((a) => (a ? null : el));
   const closeAgents = (reason: ListCloseReason) => {
     setAgentsAt(null);
@@ -408,6 +410,7 @@ function TileView({ client, cwd, name, color, focused, view = "grid", area, pinn
         )}
         {shows("pin") && <button className="chip pin-chip" data-hb="pin" aria-pressed={!!pinned} title={pinned ? "Unpin" : "Pin: keep it open"} aria-label="Pin" onClick={onPin}>📌</button>}
         {shows("minimize") && <button className="chip" data-hb="minimize" title="Minimize" aria-label="Minimize" onClick={onBench}>▾</button>}
+        {shows("sleep") && <button className="chip" data-hb="sleep" title="Sleep: close Claude, keep the tab" aria-label="Sleep" disabled={!sid} onClick={sleepSession}>☾</button>}
         {view === "fullscreen" && <button className="fs-exit" onClick={() => onView?.("close")}>Exit full screen <kbd>Shift+Esc</kbd></button>}
         {shows("popout") && <button className="chip" data-hb="popout" title="Pop out" aria-label="Pop out" onClick={() => onView?.("popout")}>⧉</button>}
         {shows("fullscreen") && <button className="chip" data-hb="fullscreen" title="Full screen" aria-label="Full screen" onClick={() => onView?.("fullscreen")}>⛶</button>}

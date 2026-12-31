@@ -1,9 +1,9 @@
 /** Which tile-header buttons move into the ⋯ menu when the header is too narrow for all of them. Pure. */
 
-export type HeadButtonId = "shot" | "rec" | "pin" | "agents" | "mode" | "popout" | "satellite" | "dismiss" | "fullscreen" | "minimize";
+export type HeadButtonId = "shot" | "rec" | "pin" | "agents" | "mode" | "popout" | "satellite" | "dismiss" | "sleep" | "fullscreen" | "minimize";
 
-/** First into ⋯ first (the capture buttons, then the pin). Close (✕) is never hidden; full screen and minimize stay longest. The agents chip goes early, not first. */
-export const HIDE_ORDER: readonly HeadButtonId[] = ["shot", "rec", "pin", "agents", "mode", "popout", "satellite", "dismiss", "fullscreen", "minimize"];
+/** First into ⋯ first (the capture buttons, then the pin). Close (✕) is never hidden; sleep, then full screen and minimize, stay longest. The agents chip goes early, not first. */
+export const HIDE_ORDER: readonly HeadButtonId[] = ["shot", "rec", "pin", "agents", "mode", "popout", "satellite", "dismiss", "sleep", "fullscreen", "minimize"];
 
 /** The room the name and status pill keep before any button is hidden (each shrinks with an ellipsis). */
 export const MIN_TEXT_W = 96;

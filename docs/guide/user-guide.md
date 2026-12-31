@@ -77,10 +77,11 @@ When the window is narrow, the sideline moves to a row across the top.
 | `>_` / speech bubble | Terminal view or Conversation view. |
 | Pin | Keeps the session on the field when others swap in. |
 | ▾ Minimize | Sends the session to the sideline. |
+| ☾ Sleep | Closes Claude but keeps the tab under **Asleep** in the sideline; click it to resume. Asks first if the session is busy. |
 | ⧉ Pop out | Shows the tile large, over a dimmed field. |
 | ⛶ Full screen | The tile fills the whole window. |
 | ✕ Dismiss | Shown on **Your turn**: clears the alert without answering. |
-| ⋯ More | Buttons that don't fit in a narrow header, plus **Auto-resume** and **Sleep**. |
+| ⋯ More | Buttons that don't fit in a narrow header, plus **Auto-resume** (and **Sleep** when its button doesn't fit). |
 | ✕ Close session | At the far right, set apart. Ends Claude in this tile. |
 
 When a tile is narrow, its buttons move into the ⋯ menu one by one, so the header never wraps. Close always stays.

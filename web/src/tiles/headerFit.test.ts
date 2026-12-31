@@ -19,6 +19,11 @@ describe("hiddenButtons", () => {
     expect(hiddenButtons(100 + 28 + 56, 100, all, 6, 22)).toEqual(["pin", "mode", "popout", "satellite", "dismiss"]);
     expect(hiddenButtons(50, 100, all, 6, 22)).toEqual(all.map((x) => x.id));
   });
+  it("folds sleep after dismiss, before full screen and minimize", () => {
+    expect(HIDE_ORDER.slice(-4)).toEqual(["dismiss", "sleep", "fullscreen", "minimize"]);
+    const withSleep = [...all, b("sleep")];
+    expect(hiddenButtons(100 + 3 * 28 + 28, 100, withSleep, 6, 22)).toEqual(["pin", "mode", "popout", "satellite", "dismiss"]);
+  });
   it("follows HIDE_ORDER whatever order the buttons are given in", () => {
     expect(hiddenButtons(156, 100, [...all].reverse(), 6, 22)).toEqual(["pin", "mode", "popout", "satellite", "dismiss", "fullscreen"]);
     expect(HIDE_ORDER.slice(0, 6)).toEqual(["shot", "rec", "pin", "agents", "mode", "popout"]);
