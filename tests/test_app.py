@@ -11,7 +11,7 @@ def test_data_dir_under_appdata(monkeypatch, tmp_path):
 
 
 def test_version_is_0_5_0():
-    assert gyrus.__version__ == "1.0.46"
+    assert gyrus.__version__ == "1.0.47"
 
 
 def test_app_creates_mutex():
